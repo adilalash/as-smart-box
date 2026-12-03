@@ -1,0 +1,2175 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AS Smart Box">
+  <title>AS Smart Box Web App</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #131c31;
+      --bg-subcard: #1a2642;
+      --bg-input: #0f172a;
+      --border-color: #263556;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light-theme {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 32px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+      overflow: hidden;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .brand-subtitle strong {
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Controls row */
+    .header-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .role-switcher {
+      display: flex;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .role-btn.active {
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 7px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .settings-btn {
+      border: none;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Cloud Status Pill */
+    .cloud-status {
+      margin-top: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-amber);
+    }
+
+    .dot.online {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    .dot.offline {
+      background-color: var(--accent-red);
+    }
+
+    .time-text {
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.25;
+    }
+
+    /* Badges */
+    .badges-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-badge.courier-badge {
+      padding: 7px 14px;
+      font-size: 13.5px;
+    }
+
+    .status-badge.owner-large-badge {
+      padding: 9px 15px;
+      font-size: 14.5px;
+    }
+
+    .badge-empty {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .badge-occupied {
+      background-color: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    .badge-closed {
+      background-color: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-open {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Address Box */
+    .address-box {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .address-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .address-value {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* Inputs & Buttons */
+    .input-label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .code-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 15px;
+      padding: 14px;
+      color: var(--text-primary);
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 1px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .text-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .green-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+    }
+
+    .amber-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1.5px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+      box-shadow: none;
+    }
+
+    /* Owner Box State Banner */
+    .owner-box-state-banner {
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-subcard);
+      transition: all 0.25s ease;
+    }
+
+    .owner-box-state-banner.state-empty {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .owner-box-state-banner.state-occupied {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .state-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-banner-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Order List */
+    .order-item {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .order-code {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .order-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Photo Box */
+    .photo-frame {
+      width: 100%;
+      min-height: 165px;
+      border-radius: 15px;
+      background-color: var(--bg-input);
+      border: 1.5px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .mini-action-btn {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* History */
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-modal-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 12px;
+    }
+
+    .sub-panel {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .metric-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    /* Metal Passport Preview Card */
+    .metal-plate-preview {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      margin-bottom: 10px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .metal-plate-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      border: 1px solid #475569;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2000;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <div class="card">
+      <div class="header-top">
+        <div class="brand-group">
+          <div id="brandLogoBox" class="brand-logo" onclick="handleSecretLogoTap()">AS</div>
+          <div style="min-width: 0;">
+            <div class="brand-title">AS smart box</div>
+            <div class="brand-subtitle"><span data-i18n="deviceIdLabel">Құрылғы ID:</span> <strong id="headerBoxId">box_001</strong></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Тема">☀️</button>
+      </div>
+
+      <div class="header-controls-row">
+        <div class="role-switcher" id="roleSwitcher">
+          <button class="role-btn active" id="tabCourierBtn" onclick="switchMode('courier')" data-i18n="tabCourier">Курьер</button>
+          <button class="role-btn" id="tabOwnerBtn" onclick="requestOwnerMode()" data-i18n="tabOwner">Иесі</button>
+        </div>
+        <div class="right-tools">
+          <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()">РУС</button>
+          <button class="settings-btn hidden" id="openSettingsBtn" onclick="openOwnerSettings()">⚙️ <span data-i18n="btnSettings">Баптау</span></button>
+        </div>
+      </div>
+
+      <div class="cloud-status">
+        <div class="status-left">
+          <span class="dot" id="cloudDot"></span>
+          <span id="cloudStatusText" data-i18n="cloudConnecting">AS Cloud қосылуда...</span>
+        </div>
+        <span class="time-text" id="clockText">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- ==================== COURIER VIEW ==================== -->
+    <div id="courierView">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">📦 <span data-i18n="courierTitle">Сәлемдемені жеткізу</span></div>
+          <span class="status-badge courier-badge badge-empty" id="courierOccupancyBadge" data-i18n="boxEmpty">Жәшік бос</span>
+        </div>
+
+        <div class="address-box">
+          <span style="font-size: 18px;">📍</span>
+          <div>
+            <div class="address-label" data-i18n="deliveryAddressLabel">ЖЕТКІЗУ МЕКЕНЖАЙЫ</div>
+            <div class="address-value" id="courierAddressText" data-i18n="loading">Жүктелуде...</div>
+          </div>
+        </div>
+
+        <label class="input-label" for="courierCodeInput" data-i18n="courierInputLabel">Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:</label>
+        <input type="text" id="courierCodeInput" class="code-input" data-i18n-placeholder="courierPlaceholder" placeholder="Мыс: 48291045" autocomplete="off">
+
+        <button class="primary-btn" id="courierUnlockBtn" onclick="handleCourierUnlock()">
+          🔒 <span data-i18n="courierUnlockBtn">Тексеру және жәшікті ашу</span>
+        </button>
+
+        <div id="courierOccupiedWarning" class="hidden" style="margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 13px; font-weight: 700; line-height: 1.4;">
+          ⚠️ <span data-i18n="courierOccupiedMsg">Жәшік бос емес! Ішінде алдыңғы сәлемдеме жатыр. Иесі алғанша құлып ашылмайды.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== OWNER VIEW ==================== -->
+    <div id="ownerView" class="hidden">
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-header">
+          <div class="section-title">🛡️ <span data-i18n="ownerControlTitle">Қашықтан басқару</span></div>
+          <div class="badges-row">
+            <span class="status-badge badge-closed" id="ownerDoorBadge" data-i18n="doorClosed">Жабық</span>
+          </div>
+        </div>
+
+        <div class="owner-box-state-banner state-empty" id="ownerBoxStateBanner">
+          <div>
+            <div class="state-banner-title" id="ownerStateBannerTitle">📭 Жәшік бос</div>
+            <div class="state-banner-sub" id="ownerStateBannerSub" data-i18n="boxEmptySub">Жәшік ішінде сәлемдеме жоқ, курьерге дайын</div>
+          </div>
+          <span class="status-badge owner-large-badge badge-empty" id="ownerStatePill" data-i18n="boxEmpty">Жәшік бос</span>
+        </div>
+
+        <button class="primary-btn green-btn" onclick="openUnlockConfirmModal()">
+          🔓 <span data-i18n="unlockBtn">Құлыпты ашу</span>
+        </button>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-header">
+          <div class="section-title">📋 <span data-i18n="expectedOrdersTitle">Күтілетін тапсырыстар</span></div>
+          <span id="ordersCountBadge" style="font-size: 13px; font-weight: 800; color: var(--text-secondary);">0</span>
+        </div>
+
+        <input type="text" id="newOrderCode" class="text-input" data-i18n-placeholder="orderNumPlaceholder" placeholder="Тапсырыс № (мыс.: 48291045)">
+        <input type="text" id="newOrderNote" class="text-input" data-i18n-placeholder="orderNotePlaceholder" placeholder="Кімдікі / Дүкен (Әділ — Kaspi)">
+
+        <button class="primary-btn" onclick="addExpectedOrder()">
+          ➕ <span data-i18n="addOrderBtn">Қосу</span>
+        </button>
+
+        <div id="ordersListContainer" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-header">
+          <div class="section-title">📸 <span data-i18n="lastPhotoTitle">Жәшік ішіндегі соңғы фото</span></div>
+          <button class="mini-action-btn" onclick="requestCameraSnapshot()">
+            🔄 <span data-i18n="captureBtn">Түсіру</span>
+          </button>
+        </div>
+
+        <div class="photo-frame" id="lastPhotoContainer">
+          <span data-i18n="noPhotoText">Әзірге фото жоқ. Есік жабылғанда автоматты түсіріледі немесе «Түсіру» батырмасын басыңыз.</span>
+        </div>
+        <div id="lastPhotoTime" style="font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; text-align: right;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 8px;">
+          <div class="section-title">🕒 <span data-i18n="historyTitle">Соңғы ашылу тарихы</span></div>
+        </div>
+        <div id="historyListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIN MODAL ==================== -->
+  <div class="modal-overlay" id="pinModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🔐 <span data-i18n="pinModalTitle">Иесі панеліне кіру</span></div>
+        <button class="close-modal-btn" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;" data-i18n="pinModalDesc">Құпия PIN-кодты енгізіңіз (әдепкі: 1234):</p>
+      <input type="password" inputmode="numeric" maxlength="6" id="ownerPinInput" class="code-input" placeholder="••••">
+      <button class="primary-btn" onclick="verifyOwnerPin()" data-i18n="enterBtn">Кіру</button>
+    </div>
+  </div>
+
+  <!-- ==================== DEVICE REGISTRATION & FIRST-TIME ACTIVATION MODAL ==================== -->
+  <div class="modal-overlay" id="forcePinChangeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #38bdf8;">🛡️ <span data-i18n="forcePinTitle">Құрылғыны тіркеу (Активация)</span></div>
+      </div>
+      <div class="metal-plate-preview" style="margin-bottom: 12px;">
+        <div class="metal-plate-badge">AS SMART BOX • PASSPORT</div>
+        <div style="font-size: 13.5px; font-weight: 800;">Серия №: <span id="regBoxIdText" style="color: #38bdf8;">box_001</span></div>
+        <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Өндіруші: ЖК AS BUSINESS (Қазақстан)</div>
+      </div>
+      <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;" data-i18n="forcePinDesc">
+        Құрылғыны өз атыңызға тіркеу үшін аты-жөніңізді жазып, зауыттық <b>1234</b> кодының орнына жеке құпия PIN-кодыңызды орнатыңыз:
+      </p>
+      <input type="text" id="regOwnerNameInput" class="text-input" data-i18n-placeholder="regOwnerPlaceholder" placeholder="Иесінің аты-жөні (мыс: Әділ С.)">
+      <input type="password" inputmode="numeric" maxlength="6" id="forceNewPinInput" class="code-input" placeholder="Жаңа PIN (••••)">
+      <button class="primary-btn green-btn" onclick="saveForcedNewPin()" data-i18n="forcePinSaveBtn">Тіркеу және жалғастыру</button>
+    </div>
+  </div>
+
+  <!-- ==================== UNLOCK CONFIRM MODAL ==================== -->
+  <div class="modal-overlay" id="unlockConfirmModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🔓 <span data-i18n="confirmUnlockTitle">Құлыпты ашуды растау</span></div>
+        <button class="close-modal-btn" onclick="closeModal('unlockConfirmModal')">✕</button>
+      </div>
+      <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 16px;" data-i18n="confirmUnlockText">
+        Жәшік құлпын қашықтан ашуға сенімдісіз бе?
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="mini-action-btn" style="justify-content: center; padding: 12px; font-size: 14px;" onclick="closeModal('unlockConfirmModal')" data-i18n="cancelBtn">Бас тарту</button>
+        <button class="primary-btn green-btn" style="padding: 12px; font-size: 14px;" onclick="confirmOwnerUnlock()" data-i18n="yesUnlockBtn">Иә, ашу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER PASSPORT & INSTALL MODAL ==================== -->
+  <div class="modal-overlay" id="passportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🪪 <span data-i18n="passportTitle">Құрылғы төлқұжаты және орнату</span></div>
+        <button class="close-modal-btn" onclick="closeModal('passportModal')">✕</button>
+      </div>
+
+      <div class="metal-plate-preview">
+        <div class="metal-plate-badge">OFFICIAL METAL PASSPORT</div>
+        <div style="font-size: 15px; font-weight: 800;">AS Smart Box Pro</div>
+        <div style="font-size: 13px; font-weight: 700; margin-top: 4px;">Серия №: <span id="passportBoxId" style="color: #38bdf8;">box_001</span></div>
+        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Шығарылған күні: <span id="passportMfgDate">—</span></div>
+        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Тіркелу күйі: <span id="passportStatusText" style="color: #fbbf24; font-weight: 700;">Тіркелмеген</span></div>
+        <div style="font-size: 12.5px; margin-top: 4px;">Бастапқы PIN-код: <span style="color: #38bdf8; font-weight: 800;">1234</span></div>
+      </div>
+
+      <div class="sub-panel">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">📲 1-қадам: Қосымшаны телефонға орнату</div>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
+          Қосымшаны басты экранға белгіше ретінде қосып алыңыз (Android Chrome: жоғарғы оң жақтағы <b>⋮</b> → <b>«Қосымшаны орнату»</b>; iPhone Safari: <b>↑</b> → <b>«На экран Домой»</b>).
+        </p>
+        <button class="primary-btn" onclick="triggerPwaInstall()">📲 Қосымшаны орнату</button>
+      </div>
+
+      <div class="sub-panel" style="margin-bottom: 0;">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">🔐 2-қадам: Құрылғыны тіркеу және басқару</div>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
+          Алғаш рет қосылсаңыз — <b>1234</b> PIN-кодымен кіріп, құрылғыны өз атыңызға тіркеңіз. Бұрын тіркелген болсаңыз — жеке PIN-кодыңызды енгізіңіз:
+        </p>
+        <button class="primary-btn green-btn" onclick="closeModal('passportModal'); requestOwnerMode();">🔐 Иесі панеліне өту</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER SETTINGS MODAL ==================== -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ <span data-i18n="settingsModalTitle">AS smart box — Баптау</span></div>
+        <button class="close-modal-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <!-- 1. Жәшікті үйдің Wi-Fi желісіне қосу -->
+      <div class="sub-panel">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">📶 <span data-i18n="wifiSetupTitle">Жәшікті үйдің Wi-Fi желісіне қосу</span></div>
+        <p id="wifiSetupSteps" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
+          1. Телефон Wi-Fi тізімінен <b>AS-Box-Setup</b> желісіне қосылыңыз.<br>
+          2. Төмендегі батырманы басып, үйіңіздің Wi-Fi атауы мен құпиясөзін енгізіңіз:
+        </p>
+        <a href="http://192.168.4.1" target="_blank" class="primary-btn" style="text-decoration: none;">🌐 <span data-i18n="openWifiPortalBtn">Wi-Fi баптау бетін ашу (192.168.4.1)</span></a>
+      </div>
+
+      <!-- 2. Жеткізу мекенжайы -->
+      <div class="sub-panel">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">📍 <span data-i18n="setAddressTitle">Жеткізу мекенжайы</span></div>
+        <input type="text" id="settingsAddressInput" class="text-input" data-i18n-placeholder="addressPlaceholder" placeholder="Мыс: Астана қ., Мәңгілік Ел 55, 12-пәтер">
+        <button class="primary-btn" onclick="saveBoxAddress()">💾 <span data-i18n="saveAddressBtn">Мекенжайды сақтау</span></button>
+      </div>
+
+      <!-- 3. Отбасылық PIN-кодты өзгерту -->
+      <div class="sub-panel">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">🔑 <span data-i18n="changePinTitle">Иесінің PIN-кодын өзгерту</span></div>
+        <input type="password" inputmode="numeric" maxlength="6" id="newOwnerPinInput" class="text-input" data-i18n-placeholder="newPinPlaceholder" placeholder="Жаңа 4 таңбалы PIN">
+        <button class="primary-btn" onclick="saveNewOwnerPin()">💾 <span data-i18n="savePinBtn">PIN-кодты сақтау</span></button>
+      </div>
+
+      <!-- 4. Құрылғының цифрлық төлқұжаты (Металл пластинка көшірмесі) -->
+      <div class="sub-panel">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">🪪 <span data-i18n="digitalPassportTitle">Құрылғы төлқұжаты (Резервтік көшірме)</span></div>
+        <div class="metal-plate-preview">
+          <div class="metal-plate-badge">ЖК AS BUSINESS • OFFICIAL PASSPORT</div>
+          <div style="font-size: 13px; font-weight: 800;">ID: <span id="settingsPassportId">box_001</span> • Иесі: <span id="settingsPassportOwner">—</span></div>
+          <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">Шығарылған күні: <span id="settingsPassportMfg">—</span></div>
+        </div>
+        <div id="hiddenOwnerPassportQr" class="hidden"></div>
+        <button class="primary-btn green-btn" onclick="downloadMetalPassportCard(currentBoxId, 'owner')">
+          📄 <span data-i18n="downloadPassportBtn">Төлқұжат файлын жүктеу (2 беттік PNG)</span>
+        </button>
+      </div>
+
+      <!-- 5. Курьер QR-коды -->
+      <div class="sub-panel" style="text-align: center;">
+        <div id="courierQrContainer" class="qr-box"></div>
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
+          <span data-i18n="courierQrTitle">Курьер QR-коды (Сыртқы корпусқа)</span> (<span id="settingsQrBoxId">box_001</span>)
+        </div>
+        <button class="primary-btn" onclick="downloadQrCanvas('courierQrContainer', 'courier_qr')">
+          ⬇️ <span data-i18n="downloadCourierQrBtn">Курьер QR жүктеу</span>
+        </button>
+      </div>
+
+      <!-- 6. Датчик және жүйе көрсеткіштері -->
+      <div class="sub-panel">
+        <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.04em;" data-i18n="sensorsTitle">ДАТЧИК ЖӘНЕ ЖҮЙЕ КӨРСЕТКІШТЕРІ</div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label" data-i18n="distanceLabel">ҚАШЫҚТЫҚ</div>
+            <div class="metric-val" id="sensorDistanceVal">-- см</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" data-i18n="occupancyLabel">ТОЛУ КҮЙІ</div>
+            <div class="metric-val" id="sensorOccupancyVal" style="color: #34d399;">Жәшік бос</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Деректерді өшіріп, басқа иеге өткізіп беру -->
+      <div class="sub-panel" style="margin-bottom: 0;">
+        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px; color: #f87171;">⚠️ <span data-i18n="resetTitle">Жәшікті жаңа иеге босату</span></div>
+        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;" data-i18n="resetDesc">
+          Мекенжай, иесінің тіркелуі, тапсырыстар тізімі, фото және тарих өшіріліп, PIN-код бастапқы 1234 күйіне қайтарылады.
+        </p>
+        <button class="primary-btn danger-btn" onclick="openModal('resetConfirmModal')">
+          🗑️ <span data-i18n="resetBtn">Барлық деректі өшіріп, жәшікті босату</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRM MODAL ==================== -->
+  <div class="modal-overlay" id="resetConfirmModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #f87171;">⚠️ Деректерді өшіруді растау</div>
+        <button class="close-modal-btn" onclick="closeModal('resetConfirmModal')">✕</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 16px;">
+        Барлық тапсырыстар, мекенжай, фото және тарих толығымен өшіріледі, ал PIN-код <b>1234</b> болып қайта орнатылады. Жалғастырасыз ба?
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="mini-action-btn" style="justify-content: center; padding: 12px;" onclick="closeModal('resetConfirmModal')">Бас тарту</button>
+        <button class="primary-btn danger-btn" style="padding: 12px;" onclick="executeFactoryReset()">Иә, тазалау</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FACTORY / ОТК MODAL ==================== -->
+  <div class="modal-overlay" id="factoryPinModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #fbbf24;">🏭 Өндіруші режимі</div>
+        <button class="close-modal-btn" onclick="closeModal('factoryPinModal')">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Өндірушінің құпия PIN-кодын енгізіңіз:</p>
+      <input type="password" inputmode="numeric" maxlength="6" id="factoryPinInput" class="code-input" placeholder="••••••">
+      <button class="primary-btn amber-btn" onclick="verifyFactoryPin()">Ашу</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="factoryModal">
+    <div class="modal-card">
+      <div class="modal-header" style="align-items: center;">
+        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
+          <div class="brand-logo" style="width: 38px; height: 38px; font-size: 15px; border-radius: 11px;">AS</div>
+          <div>
+            <div style="font-size: 16.5px; font-weight: 800; line-height: 1.2;">AS smart box</div>
+            <div style="font-size: 12px; font-weight: 700; color: #fbbf24; margin-top: 2px;">🏭 Өндіруші және ОТК пульті</div>
+          </div>
+        </div>
+        <button class="close-modal-btn" onclick="closeModal('factoryModal')">✕</button>
+      </div>
+
+      <div class="sub-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 13px; color: var(--text-secondary); font-weight: 700;">Өндіріс кезегі:</span>
+          <span id="factoryQueueBadge" style="font-size: 13px; font-weight: 800; color: #fbbf24;">Кезек: #001</span>
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="factoryBoxIdInput" class="text-input" style="margin-bottom: 0;" value="box_001" placeholder="box_001">
+          <button class="primary-btn amber-btn" style="width: auto; padding: 0 16px;" onclick="generateFactoryQrs()">Жасау</button>
+        </div>
+        <button class="mini-action-btn" style="width: 100%; justify-content: center; padding: 9px;" onclick="incrementNextFactoryBox()">
+          ➕ +1 Келесі жәшікке өту
+        </button>
+
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+          <label style="display: block; font-size: 11.5px; color: var(--text-secondary); font-weight: 700; margin-bottom: 5px;">🌐 Веб-қосымша домені (QR-код сілтемесі):</label>
+          <input type="text" id="factoryDomainInput" class="text-input" style="margin-bottom: 0; font-size: 13px;" placeholder="https://as-smart-box.vercel.app" onchange="saveCustomAppDomain()">
+        </div>
+      </div>
+
+      <div class="sub-panel" style="text-align: center;">
+        <div style="font-size: 13.5px; font-weight: 800; color: #60a5fa; margin-bottom: 4px;">🪪 Металл пластинкаға (2 беттік Төлқұжат + QR)</div>
+        <div id="factoryOwnerQr" class="qr-box"></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;" id="factoryPassportText">
+          AS smart box • Серия №: box_001 • Бастапқы PIN: 1234
+        </div>
+        <button class="primary-btn green-btn" style="margin-bottom: 8px;" onclick="downloadMetalPassportCard(document.getElementById('factoryBoxIdInput').value.trim() || 'box_001', 'factory')">
+          🪪 Металл төлқұжат макетін жүктеу (Гравировкаға)
+        </button>
+        <button class="mini-action-btn" style="width: 100%; justify-content: center; padding: 10px; margin-bottom: 14px;" onclick="downloadQrCanvas('factoryOwnerQr', 'owner_qr_only')">
+          ⬇️ Тек Иесі QR-кодын жүктеу
+        </button>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+          <div style="font-size: 13.5px; font-weight: 800; margin-bottom: 4px;">📦 Сыртқы корпусқа (Курьер QR-коды)</div>
+          <div id="factoryCourierQr" class="qr-box"></div>
+          <button class="primary-btn amber-btn" onclick="downloadQrCanvas('factoryCourierQr', 'courier_engrave_qr')">
+            ⬇️ Курьер QR-кодын жүктеу (Корпусқа)
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-panel" style="margin-bottom: 0;">
+        <div style="font-size: 13.5px; font-weight: 800; margin-bottom: 8px;">🔬 Цехтық тексеріс (ОТК Тест)</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <button class="mini-action-btn" style="justify-content: center; padding: 10px;" onclick="factoryTestUnlock()">🔓 Құлыпты тексеру</button>
+          <button class="mini-action-btn" style="justify-content: center; padding: 10px;" onclick="requestCameraSnapshot()">📸 Камераны тексеру</button>
+        </div>
+        <button class="primary-btn danger-btn" style="padding: 11px;" onclick="executeFactoryReset()">
+          🧹 Тесттен кейін зауыттық күйге тазалау
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    // ==================== CONFIGURATION ====================
+    const FIREBASE_DB_URL = "https://smartbox-as-default-rtdb.firebaseio.com";
+    const DEFAULT_PUBLIC_URL = "https://as-smart-box.vercel.app";
+    const FACTORY_MASTER_PIN = "998877";
+
+    function getBaseAppUrl() {
+      const savedDomain = localStorage.getItem("as_box_custom_domain");
+      if (savedDomain && savedDomain.startsWith("http")) {
+        return savedDomain.replace(/\/+$/, "");
+      }
+      if (window.location.protocol.startsWith("http") && !window.location.hostname.includes("googleusercontent")) {
+        return window.location.origin + window.location.pathname.replace(/\/+$/, "");
+      }
+      return DEFAULT_PUBLIC_URL;
+    }
+
+    function getTodayDateFormatted() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentBoxId = urlParams.get("box") || "box_001";
+    const urlMode = urlParams.get("mode");
+    const hasBoxParam = urlParams.has("box");
+
+    let currentLang = localStorage.getItem("as_box_lang") || "kk";
+    let currentTheme = localStorage.getItem("as_box_theme") || "dark";
+    let isOwnerAuthenticated = false;
+    let deferredInstallPrompt = null;
+
+    let boxState = {
+      address: "",
+      ownerPin: "1234",
+      ownerName: "",
+      isActivated: false,
+      manufacturedDate: getTodayDateFormatted(),
+      isOccupied: false,
+      doorClosed: true,
+      sensorDistance: 42,
+      expectedOrders: {},
+      accessLogs: [],
+      lastPhoto: "",
+      lastPhotoInfo: ""
+    };
+
+    // ==================== TRANSLATIONS ====================
+    const i18n = {
+      kk: {
+        deviceIdLabel: "Құрылғы ID:",
+        tabCourier: "Курьер",
+        tabOwner: "Иесі",
+        btnSettings: "Баптау",
+        cloudConnecting: "AS Cloud қосылуда...",
+        cloudOnline: "AS Cloud қосулы",
+        cloudOffline: "Офлайн режим (Желі жоқ)",
+        courierTitle: "Сәлемдемені жеткізу",
+        boxEmpty: "Жәшік бос",
+        boxOccupied: "Жәшік бос емес",
+        boxEmptySub: "Жәшік ішінде сәлемдеме жоқ, курьерге дайын",
+        boxOccupiedSub: "Ішінде сәлемдеме бар — алып кетуді күтуде",
+        doorClosed: "Жабық",
+        doorOpen: "Ашық",
+        deliveryAddressLabel: "ЖЕТКІЗУ МЕКЕНЖАЙЫ",
+        addressNotSet: "Мекенжай көрсетілмеген",
+        loading: "Жүктелуде...",
+        courierInputLabel: "Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:",
+        courierPlaceholder: "Мыс: 48291045",
+        courierUnlockBtn: "Тексеру және жәшікті ашу",
+        courierOccupiedMsg: "Жәшік бос емес! Ішінде алдыңғы сәлемдеме жатыр. Иесі алғанша құлып ашылмайды.",
+        ownerControlTitle: "Қашықтан басқару",
+        unlockBtn: "Құлыпты ашу",
+        expectedOrdersTitle: "Күтілетін тапсырыстар",
+        orderNumPlaceholder: "Тапсырыс № (мыс.: 48291045)",
+        orderNotePlaceholder: "Кімдікі / Дүкен (Әділ — Kaspi)",
+        addOrderBtn: "Қосу",
+        noOrdersText: "Әзірге күтілетін тапсырыстар жоқ.",
+        lastPhotoTitle: "Жәшік ішіндегі соңғы фото",
+        captureBtn: "Түсіру",
+        noPhotoText: "Әзірге фото жоқ. Есік жабылғанда автоматты түсіріледі немесе «Түсіру» батырмасын басыңыз.",
+        historyTitle: "Соңғы ашылу тарихы",
+        pinModalTitle: "Иесі панеліне кіру",
+        pinModalDesc: "Құпия PIN-кодты енгізіңіз (әдепкі: 1234):",
+        enterBtn: "Кіру",
+        forcePinTitle: "Құрылғыны тіркеу (Активация)",
+        forcePinDesc: "Құрылғыны өз атыңызға тіркеу үшін аты-жөніңізді жазып, зауыттық 1234 кодының орнына жеке құпия PIN-кодыңызды орнатыңыз:",
+        regOwnerPlaceholder: "Иесінің аты-жөні (мыс: Әділ С.)",
+        forcePinSaveBtn: "Тіркеу және жалғастыру",
+        confirmUnlockTitle: "Құлыпты ашуды растау",
+        confirmUnlockText: "Жәшік құлпын қашықтан ашуға сенімдісіз бе?",
+        cancelBtn: "Бас тарту",
+        yesUnlockBtn: "Иә, ашу",
+        passportTitle: "Құрылғы төлқұжаты және орнату",
+        settingsModalTitle: "AS smart box — Баптау",
+        digitalPassportTitle: "Құрылғы төлқұжаты (Резервтік көшірме)",
+        downloadPassportBtn: "Төлқұжат файлын жүктеу (2 беттік PNG)",
+        courierQrTitle: "Курьер QR-коды (Сыртқы корпусқа)",
+        downloadCourierQrBtn: "Курьер QR жүктеу",
+        setAddressTitle: "Жеткізу мекенжайы",
+        addressPlaceholder: "Мыс: Астана қ., Мәңгілік Ел 55, 12-пәтер",
+        saveAddressBtn: "Мекенжайды сақтау",
+        wifiSetupTitle: "Жәшікті үйдің Wi-Fi желісіне қосу",
+        openWifiPortalBtn: "Wi-Fi баптау бетін ашу (192.168.4.1)",
+        changePinTitle: "Иесінің PIN-кодын өзгерту",
+        newPinPlaceholder: "Жаңа 4 таңбалы PIN",
+        savePinBtn: "PIN-кодты сақтау",
+        sensorsTitle: "ДАТЧИК ЖӘНЕ ЖҮЙЕ КӨРСЕТКІШТЕРІ",
+        distanceLabel: "ҚАШЫҚТЫҚ",
+        occupancyLabel: "ТОЛУ КҮЙІ",
+        resetTitle: "Жәшікті жаңа иеге босату",
+        resetDesc: "Мекенжай, иесінің тіркелуі, тапсырыстар тізімі, фото және тарих өшіріліп, PIN-код бастапқы 1234 күйіне қайтарылады.",
+        resetBtn: "Барлық деректі өшіріп, жәшікті босату"
+      },
+      ru: {
+        deviceIdLabel: "ID устройства:",
+        tabCourier: "Курьер",
+        tabOwner: "Владелец",
+        btnSettings: "Настройки",
+        cloudConnecting: "Подключение к AS Cloud...",
+        cloudOnline: "AS Cloud подключен",
+        cloudOffline: "Офлайн режим (Нет сети)",
+        courierTitle: "Доставка посылки",
+        boxEmpty: "Ящик пуст",
+        boxOccupied: "Ящик занят",
+        boxEmptySub: "Внутри посылок нет, ящик готов для курьера",
+        boxOccupiedSub: "Внутри посылка — ожидает получения",
+        doorClosed: "Закрыто",
+        doorOpen: "Открыто",
+        deliveryAddressLabel: "АДРЕС ДОСТАВКИ",
+        addressNotSet: "Адрес не указан",
+        loading: "Загрузка...",
+        courierInputLabel: "Введите номер заказа или последние 5 цифр:",
+        courierPlaceholder: "Напр.: 48291045",
+        courierUnlockBtn: "Проверить и открыть ящик",
+        courierOccupiedMsg: "Ящик занят! Внутри лежит предыдущая посылка. Замок не откроется, пока владелец не заберёт её.",
+        ownerControlTitle: "Удалённое управление",
+        unlockBtn: "Открыть замок",
+        expectedOrdersTitle: "Ожидаемые заказы",
+        orderNumPlaceholder: "№ заказа (напр.: 48291045)",
+        orderNotePlaceholder: "Кому / Магазин (Адиль — Kaspi)",
+        addOrderBtn: "Добавить",
+        noOrdersText: "Ожидаемых заказов пока нет.",
+        lastPhotoTitle: "Последнее фото внутри ящика",
+        captureBtn: "Снять",
+        noPhotoText: "Фото пока нет. Снимается автоматически при закрытии двери или нажмите «Снять».",
+        historyTitle: "История последних открытий",
+        pinModalTitle: "Вход в панель владельца",
+        pinModalDesc: "Введите секретный PIN-код (по умолчанию: 1234):",
+        enterBtn: "Войти",
+        forcePinTitle: "Регистрация устройства (Активация)",
+        forcePinDesc: "Чтобы зарегистрировать устройство на себя, укажите имя и замените заводской код 1234 на свой личный PIN-код:",
+        regOwnerPlaceholder: "Имя владельца (напр.: Адиль С.)",
+        forcePinSaveBtn: "Зарегистрировать и продолжить",
+        confirmUnlockTitle: "Подтверждение открытия",
+        confirmUnlockText: "Вы уверены, что хотите удалённо открыть замок ящика?",
+        cancelBtn: "Отмена",
+        yesUnlockBtn: "Да, открыть",
+        passportTitle: "Паспорт устройства и установка",
+        settingsModalTitle: "AS smart box — Настройки",
+        digitalPassportTitle: "Паспорт устройства (Резервная копия)",
+        downloadPassportBtn: "Скачать файл паспорта (2-сторонний PNG)",
+        courierQrTitle: "QR-код курьера (На внешний корпус)",
+        downloadCourierQrBtn: "Скачать QR курьера",
+        setAddressTitle: "Адрес доставки",
+        addressPlaceholder: "Напр.: г. Астана, Мәңгілік Ел 55, кв. 12",
+        saveAddressBtn: "Сохранить адрес",
+        wifiSetupTitle: "Подключение ящика к домашнему Wi-Fi",
+        openWifiPortalBtn: "Открыть страницу настройки Wi-Fi (192.168.4.1)",
+        changePinTitle: "Смена PIN-кода владельца",
+        newPinPlaceholder: "Новый 4-значный PIN",
+        savePinBtn: "Сохранить PIN-код",
+        sensorsTitle: "ПОКАЗАТЕЛИ ДАТЧИКОВ И СИСТЕМЫ",
+        distanceLabel: "РАССТОЯНИЕ",
+        occupancyLabel: "ЗАПОЛНЕННОСТЬ",
+        resetTitle: "Освободить ящик для нового владельца",
+        resetDesc: "Адрес, регистрация владельца, список заказов, фото и история будут удалены, а PIN-код сброшен на 1234.",
+        resetBtn: "Удалить все данные и очистить ящик"
+      }
+    };
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("headerBoxId").textContent = currentBoxId;
+      document.getElementById("passportBoxId").textContent = currentBoxId;
+      document.getElementById("regBoxIdText").textContent = currentBoxId;
+      document.getElementById("settingsQrBoxId").textContent = currentBoxId;
+
+      applyTheme(currentTheme);
+      applyTranslations();
+      startClock();
+
+      // Қауіпсіздік: Курьер QR сілтемесінде (?box=...) ауыстырғыш толық жасырылады
+      if (hasBoxParam && urlMode !== "owner") {
+        document.getElementById("roleSwitcher").classList.add("hidden");
+        switchMode("courier");
+      } else if (urlMode === "owner") {
+        document.getElementById("roleSwitcher").classList.remove("hidden");
+        openModal("passportModal");
+      }
+
+      loadBoxDataFromCloud();
+      setInterval(loadBoxDataFromCloud, 4000);
+    });
+
+    function startClock() {
+      const update = () => {
+        const now = new Date();
+        const el = document.getElementById("clockText");
+        if (el) el.textContent = now.toTimeString().slice(0, 8);
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function switchMode(mode) {
+      const courierView = document.getElementById("courierView");
+      const ownerView = document.getElementById("ownerView");
+      const tabCourierBtn = document.getElementById("tabCourierBtn");
+      const tabOwnerBtn = document.getElementById("tabOwnerBtn");
+      const settingsBtn = document.getElementById("openSettingsBtn");
+
+      if (mode === "owner") {
+        courierView.classList.add("hidden");
+        ownerView.classList.remove("hidden");
+        tabCourierBtn.classList.remove("active");
+        tabOwnerBtn.classList.add("active");
+        settingsBtn.classList.remove("hidden");
+      } else {
+        ownerView.classList.add("hidden");
+        courierView.classList.remove("hidden");
+        tabOwnerBtn.classList.remove("active");
+        tabCourierBtn.classList.add("active");
+        settingsBtn.classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt = null;
+      } else {
+        showToast(currentLang === "kk"
+          ? "Браузер мәзірінен (⋮) «Қосымшаны орнату» тармағын басыңыз"
+          : "В меню браузера (⋮) выберите «Установить приложение»");
+      }
+    }
+
+    // ==================== THEME & LANGUAGE ====================
+    function toggleTheme() {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("as_box_theme", currentTheme);
+      applyTheme(currentTheme);
+    }
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.body.classList.add("light-theme");
+        document.getElementById("themeToggleBtn").textContent = "🌙";
+      } else {
+        document.body.classList.remove("light-theme");
+        document.getElementById("themeToggleBtn").textContent = "☀️";
+      }
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "kk" ? "ru" : "kk";
+      localStorage.setItem("as_box_lang", currentLang);
+      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
+      applyTranslations();
+      renderBoxState();
+    }
+
+    function applyTranslations() {
+      const dict = i18n[currentLang];
+      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      const wifiStepsEl = document.getElementById("wifiSetupSteps");
+      if (wifiStepsEl) {
+        wifiStepsEl.innerHTML = currentLang === "kk"
+          ? "1. Телефон Wi-Fi тізімінен <b>AS-Box-Setup</b> желісіне қосылыңыз.<br>2. Төмендегі батырманы басып, үйіңіздің Wi-Fi атауы мен құпиясөзін енгізіңіз:"
+          : "1. Подключитесь в списке Wi-Fi телефона к сети <b>AS-Box-Setup</b>.<br>2. Нажмите кнопку ниже и введите имя и пароль вашего домашнего Wi-Fi:";
+      }
+    }
+
+    function requestOwnerMode() {
+      if (hasBoxParam && urlMode !== "owner") {
+        return;
+      }
+      if (isOwnerAuthenticated) {
+        if ((boxState.ownerPin || "1234") === "1234") {
+          document.getElementById("forceNewPinInput").value = "";
+          document.getElementById("regOwnerNameInput").value = boxState.ownerName || "";
+          openModal("forcePinChangeModal");
+          return;
+        }
+        switchMode("owner");
+        return;
+      }
+      document.getElementById("ownerPinInput").value = "";
+      openModal("pinModal");
+    }
+
+    function verifyOwnerPin() {
+      const entered = document.getElementById("ownerPinInput").value.trim();
+      const validPin = boxState.ownerPin || "1234";
+      if (entered === validPin) {
+        isOwnerAuthenticated = true;
+        closeModal("pinModal");
+
+        // Егер зауыттық 1234 кодымен кірсе — міндетті түрде тіркеліп, жаңа PIN орнатуды талап етеді
+        if (validPin === "1234") {
+          document.getElementById("forceNewPinInput").value = "";
+          document.getElementById("regOwnerNameInput").value = boxState.ownerName || "";
+          document.getElementById("regBoxIdText").textContent = currentBoxId;
+          openModal("forcePinChangeModal");
+        } else {
+          switchMode("owner");
+          showToast(currentLang === "kk" ? "✅ Иесі панелі ашылды" : "✅ Панель владельца открыта");
+        }
+      } else {
+        showToast(currentLang === "kk" ? "❌ PIN-код қате!" : "❌ Неверный PIN-код!");
+      }
+    }
+
+    async function saveForcedNewPin() {
+      const ownerName = document.getElementById("regOwnerNameInput").value.trim();
+      const newPin = document.getElementById("forceNewPinInput").value.trim();
+      if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
+        showToast(currentLang === "kk" ? "Кемінде 4 сан енгізіңіз!" : "Введите минимум 4 цифры!");
+        return;
+      }
+      if (newPin === "1234") {
+        showToast(currentLang === "kk" ? "⚠️ 1234 кодын қоюға болмайды, басқа код таңдаңыз!" : "⚠️ Код 1234 запрещён, выберите другой PIN!");
+        return;
+      }
+
+      const finalOwnerName = ownerName || (currentLang === "kk" ? "Құрылғы иесі" : "Владелец устройства");
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ownerPin: newPin,
+            ownerName: finalOwnerName,
+            isActivated: true,
+            activatedDate: getTodayDateFormatted()
+          })
+        });
+        boxState.ownerPin = newPin;
+        boxState.ownerName = finalOwnerName;
+        boxState.isActivated = true;
+        closeModal("forcePinChangeModal");
+        switchMode("owner");
+        showToast(currentLang === "kk" ? "✅ Құрылғы сәтті тіркелді!" : "✅ Устройство успешно зарегистрировано!");
+      } catch (e) {
+        showToast(currentLang === "kk" ? "❌ Сақтау қатесі (интернетті тексеріңіз)" : "❌ Ошибка сохранения (проверьте сеть)");
+      }
+    }
+
+    // ==================== SECRET FACTORY TAP ====================
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    function handleSecretLogoTap() {
+      if (hasBoxParam && urlMode !== "owner") return;
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 2200);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        document.getElementById("factoryPinInput").value = "";
+        openModal("factoryPinModal");
+      }
+    }
+
+    function verifyFactoryPin() {
+      const entered = document.getElementById("factoryPinInput").value.trim();
+      if (entered === FACTORY_MASTER_PIN) {
+        closeModal("factoryPinModal");
+        openFactoryModal();
+      } else {
+        showToast("❌ Өндіруші PIN-коды қате!");
+      }
+    }
+
+    // ==================== FIREBASE SYNC ====================
+    async function loadBoxDataFromCloud() {
+      const dot = document.getElementById("cloudDot");
+      const statusText = document.getElementById("cloudStatusText");
+      const dict = i18n[currentLang];
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`);
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+
+        dot.className = "dot online";
+        statusText.textContent = dict.cloudOnline;
+
+        if (data) {
+          boxState.address = data.address || "";
+          boxState.ownerPin = data.ownerPin || "1234";
+          boxState.ownerName = data.ownerName || "";
+          boxState.isActivated = Boolean(data.isActivated);
+          boxState.manufacturedDate = data.manufacturedDate || getTodayDateFormatted();
+          boxState.isOccupied = Boolean(data.isOccupied);
+          boxState.doorClosed = data.doorClosed !== undefined ? Boolean(data.doorClosed) : true;
+          boxState.sensorDistance = typeof data.sensorDistance === "number" ? data.sensorDistance : 42;
+          boxState.expectedOrders = data.expectedOrders || {};
+          boxState.accessLogs = data.accessLogs ? Object.values(data.accessLogs) : [];
+          boxState.lastPhoto = data.lastPhoto || "";
+          boxState.lastPhotoInfo = data.lastPhotoInfo || "";
+        }
+        renderBoxState();
+      } catch (err) {
+        dot.className = "dot offline";
+        statusText.textContent = dict.cloudOffline;
+        renderBoxState();
+      }
+    }
+
+    function renderBoxState() {
+      const dict = i18n[currentLang];
+
+      document.getElementById("courierAddressText").textContent =
+        boxState.address && boxState.address.trim() !== "" ? boxState.address : dict.addressNotSet;
+
+      // Update Passport modal status
+      document.getElementById("passportMfgDate").textContent = boxState.manufacturedDate;
+      const pStatus = document.getElementById("passportStatusText");
+      if (boxState.isActivated) {
+        pStatus.textContent = currentLang === "kk" ? `Тіркелген (${boxState.ownerName || "Иесі"})` : `Зарегистрировано (${boxState.ownerName || "Владелец"})`;
+        pStatus.style.color = "#34d399";
+      } else {
+        pStatus.textContent = currentLang === "kk" ? "Тіркелмеген (Жаңа)" : "Не зарегистрировано (Новое)";
+        pStatus.style.color = "#fbbf24";
+      }
+
+      const courierOccBadge = document.getElementById("courierOccupancyBadge");
+      const ownerDoorBadge = document.getElementById("ownerDoorBadge");
+      const courierWarning = document.getElementById("courierOccupiedWarning");
+      const courierUnlockBtn = document.getElementById("courierUnlockBtn");
+
+      const banner = document.getElementById("ownerBoxStateBanner");
+      const bannerTitle = document.getElementById("ownerStateBannerTitle");
+      const bannerSub = document.getElementById("ownerStateBannerSub");
+      const bannerPill = document.getElementById("ownerStatePill");
+
+      if (boxState.isOccupied) {
+        courierOccBadge.textContent = dict.boxOccupied;
+        courierOccBadge.className = "status-badge courier-badge badge-occupied";
+
+        banner.className = "owner-box-state-banner state-occupied";
+        bannerTitle.textContent = "📦 " + dict.boxOccupied;
+        bannerSub.textContent = dict.boxOccupiedSub;
+        bannerPill.textContent = dict.boxOccupied;
+        bannerPill.className = "status-badge owner-large-badge badge-occupied";
+
+        courierWarning.classList.remove("hidden");
+        courierUnlockBtn.disabled = true;
+      } else {
+        courierOccBadge.textContent = dict.boxEmpty;
+        courierOccBadge.className = "status-badge courier-badge badge-empty";
+
+        banner.className = "owner-box-state-banner state-empty";
+        bannerTitle.textContent = "📭 " + dict.boxEmpty;
+        bannerSub.textContent = dict.boxEmptySub;
+        bannerPill.textContent = dict.boxEmpty;
+        bannerPill.className = "status-badge owner-large-badge badge-empty";
+
+        courierWarning.classList.add("hidden");
+        courierUnlockBtn.disabled = false;
+      }
+
+      if (!boxState.doorClosed) {
+        ownerDoorBadge.textContent = dict.doorOpen;
+        ownerDoorBadge.className = "status-badge badge-open";
+      } else {
+        ownerDoorBadge.textContent = dict.doorClosed;
+        ownerDoorBadge.className = "status-badge badge-closed";
+      }
+
+      document.getElementById("sensorDistanceVal").textContent = `${boxState.sensorDistance} см`;
+      const sensorOccEl = document.getElementById("sensorOccupancyVal");
+      sensorOccEl.textContent = boxState.isOccupied ? dict.boxOccupied : dict.boxEmpty;
+      sensorOccEl.style.color = boxState.isOccupied ? "#fbbf24" : "#34d399";
+
+      const ordersContainer = document.getElementById("ordersListContainer");
+      const activeOrderKeys = Object.keys(boxState.expectedOrders || {}).filter(
+        (k) => !boxState.expectedOrders[k]?.used
+      );
+      document.getElementById("ordersCountBadge").textContent = activeOrderKeys.length;
+
+      if (activeOrderKeys.length === 0) {
+        ordersContainer.innerHTML = `<div style="text-align:center; color: var(--text-secondary); font-size: 13px; padding: 8px 0;">${dict.noOrdersText}</div>`;
+      } else {
+        ordersContainer.innerHTML = activeOrderKeys.map((key) => {
+          const item = boxState.expectedOrders[key];
+          const code = item.orderNumber || key;
+          const note = item.note || "";
+          return `
+            <div class="order-item">
+              <div>
+                <div class="order-code">#${escapeHtml(code)}</div>
+                ${note ? `<div class="order-note">${escapeHtml(note)}</div>` : ""}
+              </div>
+              <button class="del-btn" onclick="deleteExpectedOrder('${escapeHtml(key)}')">✕</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const photoContainer = document.getElementById("lastPhotoContainer");
+      const photoTimeEl = document.getElementById("lastPhotoTime");
+      if (boxState.lastPhoto && boxState.lastPhoto.startsWith("data:image")) {
+        photoContainer.innerHTML = `<img src="${boxState.lastPhoto}" alt="Box photo">`;
+        photoTimeEl.textContent = boxState.lastPhotoInfo ? `📸 ${boxState.lastPhotoInfo}` : "";
+      } else {
+        photoContainer.innerHTML = `<span>${dict.noPhotoText}</span>`;
+        photoTimeEl.textContent = "";
+      }
+
+      const historyContainer = document.getElementById("historyListContainer");
+      const recent = (boxState.accessLogs || []).slice(-5).reverse();
+      if (recent.length === 0) {
+        historyContainer.innerHTML = `<div style="font-size: 13px; color: var(--text-secondary); padding: 6px 0;">—</div>`;
+      } else {
+        historyContainer.innerHTML = recent.map((h) => `
+          <div class="history-row">
+            <span style="font-weight: 700;">${escapeHtml(h.actor || "Ашылды")}</span>
+            <span style="color: var(--text-secondary); font-size: 12px;">${escapeHtml(h.time || "")}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    // ==================== COURIER & OWNER ACTIONS ====================
+    async function handleCourierUnlock() {
+      if (boxState.isOccupied) {
+        showToast(currentLang === "kk"
+          ? "⚠️ Жәшік бос емес! Алдыңғы сәлемдеме алынбаған."
+          : "⚠️ Ящик занят! Предыдущая посылка не забрана.");
+        return;
+      }
+
+      const inputCode = document.getElementById("courierCodeInput").value.trim().replace(/\s+/g, "").toUpperCase();
+      if (inputCode.length < 4) {
+        showToast(currentLang === "kk" ? "Тапсырыс нөмірін енгізіңіз!" : "Введите номер заказа!");
+        return;
+      }
+
+      const orderKeys = Object.keys(boxState.expectedOrders || {});
+      let matchedKey = null;
+
+      for (const key of orderKeys) {
+        const orderObj = boxState.expectedOrders[key];
+        if (!orderObj || orderObj.used) continue;
+        const fullCode = String(orderObj.orderNumber || key).replace(/\s+/g, "").toUpperCase();
+        if (fullCode === inputCode || (inputCode.length >= 5 && fullCode.endsWith(inputCode))) {
+          matchedKey = key;
+          break;
+        }
+      }
+
+      if (!matchedKey) {
+        showToast(currentLang === "kk"
+          ? "❌ Мұндай тапсырыс нөмірі табылмады!"
+          : "❌ Такой номер заказа не найден!");
+        return;
+      }
+
+      await sendUnlockCommand(
+        currentLang === "kk" ? `Курьер (#${inputCode})` : `Курьер (#${inputCode})`,
+        matchedKey
+      );
+      document.getElementById("courierCodeInput").value = "";
+    }
+
+    function openUnlockConfirmModal() {
+      openModal("unlockConfirmModal");
+    }
+
+    async function confirmOwnerUnlock() {
+      closeModal("unlockConfirmModal");
+      await sendUnlockCommand(
+        currentLang === "kk" ? "Иесі (Қосымша арқылы)" : "Владелец (Через приложение)",
+        null
+      );
+    }
+
+    async function sendUnlockCommand(actorLabel, orderKeyToConsume) {
+      const nowStr = new Date().toTimeString().slice(0, 5);
+
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            openCommand: true,
+            lastActivity: actorLabel
+          })
+        });
+
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/accessLogs.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            actor: actorLabel,
+            time: nowStr,
+            timestamp: { ".sv": "timestamp" }
+          })
+        });
+
+        if (orderKeyToConsume) {
+          await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${orderKeyToConsume}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ used: true })
+          });
+        }
+
+        showToast(currentLang === "kk" ? "🔓 Құлып ашылды!" : "🔓 Замок открыт!");
+        loadBoxDataFromCloud();
+      } catch (e) {
+        showToast("❌ Байланыс қатесі!");
+      }
+    }
+
+    async function addExpectedOrder() {
+      const orderNumber = document.getElementById("newOrderCode").value.trim().replace(/\s+/g, "").toUpperCase();
+      const note = document.getElementById("newOrderNote").value.trim();
+
+      if (!orderNumber) {
+        showToast(currentLang === "kk" ? "Тапсырыс нөмірін жазыңыз!" : "Введите номер заказа!");
+        return;
+      }
+
+      const key = "ord_" + Date.now();
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${key}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber, note, used: false, createdAt: Date.now() })
+        });
+        document.getElementById("newOrderCode").value = "";
+        document.getElementById("newOrderNote").value = "";
+        showToast(currentLang === "kk" ? "✅ Тапсырыс қосылды" : "✅ Заказ добавлен");
+        loadBoxDataFromCloud();
+      } catch (e) {
+        showToast("❌ Қате орын алды");
+      }
+    }
+
+    async function deleteExpectedOrder(key) {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${key}.json`, {
+          method: "DELETE"
+        });
+        loadBoxDataFromCloud();
+      } catch (e) {
+        showToast("❌ Өшіру сәтсіз");
+      }
+    }
+
+    async function requestCameraSnapshot() {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ capturePhotoCmd: true })
+        });
+        showToast(currentLang === "kk"
+          ? "📸 Камераға сұраныс жіберілді (3-5 сек)..."
+          : "📸 Запрос на фото отправлен (3-5 сек)...");
+      } catch (e) {
+        showToast("❌ Желі қатесі");
+      }
+    }
+
+    // ==================== SETTINGS & METAL PASSPORT GENERATOR ====================
+    function openOwnerSettings() {
+      document.getElementById("settingsAddressInput").value = boxState.address || "";
+      document.getElementById("settingsQrBoxId").textContent = currentBoxId;
+      document.getElementById("settingsPassportId").textContent = currentBoxId;
+      document.getElementById("settingsPassportOwner").textContent = boxState.ownerName || "—";
+      document.getElementById("settingsPassportMfg").textContent = boxState.manufacturedDate;
+
+      renderQrCode("courierQrContainer", `${getBaseAppUrl()}/?box=${currentBoxId}`, "#0f172a");
+      renderQrCode("hiddenOwnerPassportQr", `${getBaseAppUrl()}/?box=${currentBoxId}&mode=owner`, "#0f172a");
+      openModal("settingsModal");
+    }
+
+    // Екі жақты Металл Төлқұжат (85x54 мм пропорциясы, 1020x1320 px жоғары сапалы PNG)
+    function downloadMetalPassportCard(boxId, sourceContext) {
+      const baseUrl = getBaseAppUrl();
+      const ownerUrl = `${baseUrl}/?box=${boxId}&mode=owner`;
+
+      const tempDiv = document.createElement("div");
+      new QRCode(tempDiv, {
+        text: ownerUrl,
+        width: 260,
+        height: 260,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      setTimeout(() => {
+        const qrCanvas = tempDiv.querySelector("canvas");
+        if (!qrCanvas) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1020;
+        canvas.height = 1320;
+        const ctx = canvas.getContext("2d");
+
+        // Фон
+        ctx.fillStyle = "#0b1120";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Helper: дөңгелектелген тіктөртбұрыш
+        function drawRoundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        // ===== 1-БЕТ: АЛДЫҢҒЫ БЕТІ (QR ТІРКЕУ КІЛТІ) =====
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("1-БЕТ: МЕТАЛЛ ПЛАСТИНКАНЫҢ АЛДЫҢҒЫ БЕТІ (ГРАВИРОВКА)", 60, 52);
+
+        const frontGrad = ctx.createLinearGradient(60, 70, 960, 610);
+        frontGrad.addColorStop(0, "#1e293b");
+        frontGrad.addColorStop(1, "#0f172a");
+        drawRoundRect(60, 70, 900, 540, 32);
+        ctx.fillStyle = frontGrad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#475569";
+        ctx.stroke();
+
+        // AS логотипі
+        drawRoundRect(110, 115, 76, 76, 18);
+        ctx.fillStyle = "#2563eb";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 32px sans-serif";
+        ctx.fillText("AS", 126, 165);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText("AS SMART BOX", 205, 152);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ / ПАСПОРТ УСТРОЙСТВА", 205, 184);
+
+        // Сол жақ мәтіндер
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "22px sans-serif";
+        ctx.fillText("Құрылғыны өз атыңызға тіркеу және", 110, 265);
+        ctx.fillText("қосымшаны орнату үшін оң жақтағы", 110, 298);
+        ctx.fillText("QR-кодты телефонмен сканерлеңіз.", 110, 331);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("⚠️ ҚҰПИЯ САҚТАҢЫЗ!", 110, 415);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "19px sans-serif";
+        ctx.fillText("Бөгде адамдарға және курьерге", 110, 446);
+        ctx.fillText("бұл пластинканы көрсетпеңіз.", 110, 474);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(`ID: ${boxId}`, 110, 555);
+
+        // Оң жақ QR блок
+        drawRoundRect(620, 195, 290, 290, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.drawImage(qrCanvas, 635, 210, 260, 260);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 17px sans-serif";
+        ctx.fillText("ИЕСІНІҢ ЖЕКЕ QR-КІЛТІ", 652, 518);
+
+        // ===== 2-БЕТ: АРТҚЫ БЕТІ (ТЕХНИКАЛЫҚ ДЕРЕКТЕР) =====
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("2-БЕТ: МЕТАЛЛ ПЛАСТИНКАНЫҢ АРТҚЫ БЕТІ (ТЕХНИКАЛЫҚ ДЕРЕКТЕР)", 60, 678);
+
+        const backGrad = ctx.createLinearGradient(60, 696, 960, 1236);
+        backGrad.addColorStop(0, "#1e293b");
+        backGrad.addColorStop(1, "#0f172a");
+        drawRoundRect(60, 696, 900, 540, 32);
+        ctx.fillStyle = backGrad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#475569";
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText("ТЕХНИКАЛЫҚ ТӨЛҚҰЖАТ ДЕРЕКТЕРІ", 110, 765);
+
+        const mfgDate = sourceContext === "owner" ? (boxState.manufacturedDate || getTodayDateFormatted()) : getTodayDateFormatted();
+        const ownerDisplay = (sourceContext === "owner" && boxState.ownerName) ? boxState.ownerName : "Алғашқы тіркеуде көрсетіледі";
+
+        const rows = [
+          ["Өндіруші / ЖК:", "ЖК AS BUSINESS (Қазақстан)"],
+          ["Құрылғы моделі:", "AS Smart Box Pro (Wi-Fi + Cloud + RFID)"],
+          ["Сериялық нөмірі (ID):", boxId],
+          ["Шығарылған күні:", mfgDate],
+          ["Бастапқы зауыттық PIN:", "1234 (Бірінші кіргенде өзгертіледі)"],
+          ["Тіркелген иесі:", ownerDisplay],
+          ["Ресми сайт / Қолдау:", "www.as-works.kz"]
+        ];
+
+        let yPos = 830;
+        rows.forEach(([label, val]) => {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "22px sans-serif";
+          ctx.fillText(label, 110, yPos);
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 22px sans-serif";
+          ctx.fillText(val, 430, yPos);
+          yPos += 54;
+        });
+
+        const link = document.createElement("a");
+        link.download = `AS_Metal_Passport_${boxId}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        showToast(currentLang === "kk"
+          ? "✅ 2 беттік Металл төлқұжат файлы жүктелді!"
+          : "✅ Файл 2-стороннего металлического паспорта скачан!");
+      }, 150);
+    }
+
+    async function saveBoxAddress() {
+      const address = document.getElementById("settingsAddressInput").value.trim();
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address })
+        });
+        boxState.address = address;
+        renderBoxState();
+        showToast(currentLang === "kk" ? "✅ Мекенжай сақталды!" : "✅ Адрес сохранён!");
+      } catch (e) {
+        showToast("❌ Сақтау қатесі");
+      }
+    }
+
+    async function saveNewOwnerPin() {
+      const newPin = document.getElementById("newOwnerPinInput").value.trim();
+      if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
+        showToast(currentLang === "kk" ? "Кемінде 4 сан енгізіңіз!" : "Введите минимум 4 цифры!");
+        return;
+      }
+      if (newPin === "1234") {
+        showToast(currentLang === "kk" ? "⚠️ 1234 кодын қоюға болмайды!" : "⚠️ Код 1234 запрещён!");
+        return;
+      }
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ownerPin: newPin })
+        });
+        boxState.ownerPin = newPin;
+        document.getElementById("newOwnerPinInput").value = "";
+        showToast(currentLang === "kk" ? "✅ Жаңа PIN-код сақталды!" : "✅ Новый PIN-код сохранён!");
+      } catch (e) {
+        showToast("❌ Сақтау қатесі");
+      }
+    }
+
+    async function executeFactoryReset() {
+      closeModal("resetConfirmModal");
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            address: "",
+            ownerPin: "1234",
+            ownerName: "",
+            isActivated: false,
+            manufacturedDate: boxState.manufacturedDate || getTodayDateFormatted(),
+            isOccupied: false,
+            doorClosed: true,
+            expectedOrders: {},
+            accessLogs: {},
+            lastPhoto: "",
+            lastPhotoInfo: "",
+            openCommand: false,
+            capturePhotoCmd: false
+          })
+        });
+        showToast(currentLang === "kk"
+          ? "✅ Жәшік толық тазаланды (PIN: 1234)"
+          : "✅ Ящик полностью очищен (PIN: 1234)");
+        loadBoxDataFromCloud();
+      } catch (e) {
+        showToast("❌ Тазалау қатесі");
+      }
+    }
+
+    // ==================== FACTORY / ОТК PANEL ====================
+    let factoryQueueNum = 1;
+
+    async function openFactoryModal() {
+      document.getElementById("factoryDomainInput").value = getBaseAppUrl();
+      openModal("factoryModal");
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/factory/lastBoxNumber.json`);
+        const num = await res.json();
+        if (typeof num === "number" && num >= 1) {
+          factoryQueueNum = num;
+        }
+      } catch (e) {}
+      updateFactoryUi();
+    }
+
+    function saveCustomAppDomain() {
+      const val = document.getElementById("factoryDomainInput").value.trim();
+      if (val.startsWith("http")) {
+        localStorage.setItem("as_box_custom_domain", val.replace(/\/+$/, ""));
+        generateFactoryQrs();
+        showToast("✅ Домен сақталды!");
+      }
+    }
+
+    function formatBoxSeries(num) {
+      return "box_" + String(num).padStart(3, "0");
+    }
+
+    function updateFactoryUi() {
+      const series = formatBoxSeries(factoryQueueNum);
+      document.getElementById("factoryQueueBadge").textContent = `Кезек: #${String(factoryQueueNum).padStart(3, "0")}`;
+      document.getElementById("factoryBoxIdInput").value = series;
+      generateFactoryQrs();
+    }
+
+    async function incrementNextFactoryBox() {
+      factoryQueueNum++;
+      updateFactoryUi();
+      try {
+        await fetch(`${FIREBASE_DB_URL}/factory/lastBoxNumber.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(factoryQueueNum)
+        });
+      } catch (e) {}
+    }
+
+    function generateFactoryQrs() {
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || "box_001";
+      const baseUrl = getBaseAppUrl();
+      currentBoxId = boxId;
+      document.getElementById("headerBoxId").textContent = boxId;
+      document.getElementById("factoryPassportText").textContent =
+        `AS smart box • Серия №: ${boxId} • Бастапқы PIN: 1234`;
+
+      renderQrCode("factoryOwnerQr", `${baseUrl}/?box=${boxId}&mode=owner`, "#1d4ed8");
+      renderQrCode("factoryCourierQr", `${baseUrl}/?box=${boxId}`, "#0f172a");
+    }
+
+    async function factoryTestUnlock() {
+      await sendUnlockCommand("ОТК Цех тексерісі", null);
+    }
+
+    function renderQrCode(containerId, urlText, colorDark) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: urlText,
+        width: 175,
+        height: 175,
+        colorDark: colorDark,
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+
+    function downloadQrCanvas(containerId, filenamePrefix) {
+      const canvas = document.querySelector(`#${containerId} canvas`);
+      if (!canvas) return;
+      const boxId = document.getElementById("factoryBoxIdInput")?.value.trim() || currentBoxId;
+      const link = document.createElement("a");
+      link.download = `${filenamePrefix}_${boxId}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // ==================== HELPERS ====================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
