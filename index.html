@@ -1,2175 +1,1832 @@
-
 <!DOCTYPE html>
-<html lang="kk">
+<html lang="kk" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AS Smart Box">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AS Smart Box Web App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #131c31;
-      --bg-subcard: #1a2642;
-      --bg-input: #0f172a;
-      --border-color: #263556;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent-blue: #3b82f6;
-      --accent-blue-hover: #2563eb;
-      --accent-green: #10b981;
-      --accent-green-hover: #059669;
-      --accent-red: #ef4444;
-      --accent-amber: #f59e0b;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
-    }
-
-    body.light-theme {
-      --bg-main: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-subcard: #f8fafc;
-      --bg-input: #f1f5f9;
-      --border-color: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
     body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-bottom: 32px;
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow-card);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    /* Header */
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      user-select: none;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-      overflow: hidden;
-    }
-
-    .brand-title {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-subtitle {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .brand-subtitle strong {
-      color: var(--text-primary);
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-subcard);
-      color: var(--text-primary);
-      font-size: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* Controls row */
-    .header-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      margin-top: 12px;
-      width: 100%;
-    }
-
-    .role-switcher {
-      display: flex;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 11px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-
-    .role-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 7px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-
-    .role-btn.active {
-      background-color: var(--bg-subcard);
-      color: var(--text-primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    .right-tools {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-
-    .lang-btn {
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-subcard);
-      color: var(--text-primary);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 7px;
-      border-radius: 9px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .settings-btn {
-      border: none;
-      background-color: var(--accent-blue);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 7px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Cloud Status Pill */
-    .cloud-status {
-      margin-top: 12px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .status-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background-color: var(--accent-amber);
-    }
-
-    .dot.online {
-      background-color: var(--accent-green);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
-    }
-
-    .dot.offline {
-      background-color: var(--accent-red);
-    }
-
-    .time-text {
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Section Header */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 16.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      line-height: 1.25;
-    }
-
-    /* Badges */
-    .badges-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .status-badge {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .status-badge.courier-badge {
-      padding: 7px 14px;
-      font-size: 13.5px;
-    }
-
-    .status-badge.owner-large-badge {
-      padding: 9px 15px;
-      font-size: 14.5px;
-    }
-
-    .badge-empty {
-      background-color: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.38);
-    }
-
-    .badge-occupied {
-      background-color: rgba(245, 158, 11, 0.18);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.42);
-    }
-
-    .badge-closed {
-      background-color: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .badge-open {
-      background-color: rgba(239, 68, 68, 0.18);
-      color: #f87171;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    /* Address Box */
-    .address-box {
-      background-color: var(--bg-subcard);
-      border: 1px solid var(--border-color);
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .address-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin-bottom: 3px;
-    }
-
-    .address-value {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    /* Inputs & Buttons */
-    .input-label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .code-input {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1.5px solid var(--border-color);
-      border-radius: 15px;
-      padding: 14px;
-      color: var(--text-primary);
-      font-size: 20px;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 1px;
-      outline: none;
-      margin-bottom: 12px;
-    }
-
-    .code-input:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .text-input {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1.5px solid var(--border-color);
-      border-radius: 14px;
-      padding: 12px 14px;
-      color: var(--text-primary);
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .text-input:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .primary-btn {
-      width: 100%;
-      border: none;
-      border-radius: 15px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-
-    .primary-btn:active {
-      transform: scale(0.98);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .green-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
-    }
-
-    .amber-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
-    }
-
-    .danger-btn {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1.5px solid rgba(239, 68, 68, 0.45);
-      color: #f87171;
-      box-shadow: none;
-    }
-
-    /* Owner Box State Banner */
-    .owner-box-state-banner {
-      border-radius: 15px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1.5px solid var(--border-color);
-      background-color: var(--bg-subcard);
-      transition: all 0.25s ease;
-    }
-
-    .owner-box-state-banner.state-empty {
-      border-color: rgba(16, 185, 129, 0.4);
-      background: rgba(16, 185, 129, 0.09);
-    }
-
-    .owner-box-state-banner.state-occupied {
-      border-color: rgba(245, 158, 11, 0.5);
-      background: rgba(245, 158, 11, 0.12);
-    }
-
-    .state-banner-title {
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .state-banner-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* Order List */
-    .order-item {
-      background-color: var(--bg-subcard);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .order-code {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .order-note {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .del-btn {
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
-      color: #f87171;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Photo Box */
-    .photo-frame {
-      width: 100%;
-      min-height: 165px;
-      border-radius: 15px;
-      background-color: var(--bg-input);
-      border: 1.5px dashed var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 14px;
-      color: var(--text-secondary);
-      font-size: 13px;
-      line-height: 1.45;
-      overflow: hidden;
-    }
-
-    .photo-frame img {
-      width: 100%;
-      border-radius: 12px;
-      display: block;
-    }
-
-    .mini-action-btn {
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-subcard);
-      color: var(--text-primary);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* History */
-    .history-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 13px;
-    }
-
-    .history-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 1000;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .close-modal-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-subcard);
-      color: var(--text-primary);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .qr-box {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .glass-card {
+      background: #1e2636;
+      border: 1px solid #323f57;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+    html:not(.dark) .glass-card {
       background: #ffffff;
-      padding: 14px;
-      border-radius: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin: 8px auto 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
-
-    .sub-panel {
-      background-color: var(--bg-subcard);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+    .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .metric-box {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      padding: 10px 12px;
-    }
-
-    .metric-label {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .metric-val {
-      font-size: 17px;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    /* Metal Passport Preview Card */
-    .metal-plate-preview {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1.5px solid #475569;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: left;
-      margin-bottom: 10px;
-      position: relative;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-    }
-
-    .metal-plate-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      border: 1px solid #475569;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background-color: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 11px 16px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 2000;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .dot-pulse { animation: pulseDot 1.8s infinite ease-in-out; }
   </style>
 </head>
-<body>
-  <div class="app-container">
-    <!-- HEADER -->
-    <div class="card">
-      <div class="header-top">
-        <div class="brand-group">
-          <div id="brandLogoBox" class="brand-logo" onclick="handleSecretLogoTap()">AS</div>
-          <div style="min-width: 0;">
-            <div class="brand-title">AS smart box</div>
-            <div class="brand-subtitle"><span data-i18n="deviceIdLabel">Құрылғы ID:</span> <strong id="headerBoxId">box_001</strong></div>
-          </div>
-        </div>
-        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Тема">☀️</button>
-      </div>
+<body class="bg-[#121722] text-slate-100 dark:bg-[#121722] dark:text-slate-100 min-h-screen flex justify-center p-3 sm:p-5 transition-colors duration-200">
 
-      <div class="header-controls-row">
-        <div class="role-switcher" id="roleSwitcher">
-          <button class="role-btn active" id="tabCourierBtn" onclick="switchMode('courier')" data-i18n="tabCourier">Курьер</button>
-          <button class="role-btn" id="tabOwnerBtn" onclick="requestOwnerMode()" data-i18n="tabOwner">Иесі</button>
-        </div>
-        <div class="right-tools">
-          <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()">РУС</button>
-          <button class="settings-btn hidden" id="openSettingsBtn" onclick="openOwnerSettings()">⚙️ <span data-i18n="btnSettings">Баптау</span></button>
-        </div>
-      </div>
+  <div class="w-full max-w-[430px] flex flex-col gap-3.5 pb-12">
 
-      <div class="cloud-status">
-        <div class="status-left">
-          <span class="dot" id="cloudDot"></span>
-          <span id="cloudStatusText" data-i18n="cloudConnecting">AS Cloud қосылуда...</span>
-        </div>
-        <span class="time-text" id="clockText">--:--:--</span>
-      </div>
-    </div>
-
-    <!-- ==================== COURIER VIEW ==================== -->
-    <div id="courierView">
-      <div class="card">
-        <div class="section-header">
-          <div class="section-title">📦 <span data-i18n="courierTitle">Сәлемдемені жеткізу</span></div>
-          <span class="status-badge courier-badge badge-empty" id="courierOccupancyBadge" data-i18n="boxEmpty">Жәшік бос</span>
-        </div>
-
-        <div class="address-box">
-          <span style="font-size: 18px;">📍</span>
-          <div>
-            <div class="address-label" data-i18n="deliveryAddressLabel">ЖЕТКІЗУ МЕКЕНЖАЙЫ</div>
-            <div class="address-value" id="courierAddressText" data-i18n="loading">Жүктелуде...</div>
+    <!-- 1. ЖОҒАРҒЫ НЕГІЗГІ ПАНЕЛЬ -->
+    <header class="glass-card rounded-3xl p-4 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="logoSecretBtn" type="button" class="w-11 h-11 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-95 transition flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-blue-600/30 shrink-0 select-none">
+            AS
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-[17px] sm:text-lg font-extrabold tracking-tight leading-tight whitespace-nowrap dark:text-white text-slate-900">AS smart box</h1>
+            <p id="headerBoxIdRow" class="text-[11px] font-medium text-slate-400 mt-0.5 whitespace-nowrap">
+              <span data-i18n="deviceIdLabel">Құрылғы ID:</span>
+              <span id="headerBoxId" class="font-bold text-slate-200 dark:text-slate-200 text-slate-800">—</span>
+            </p>
           </div>
         </div>
 
-        <label class="input-label" for="courierCodeInput" data-i18n="courierInputLabel">Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:</label>
-        <input type="text" id="courierCodeInput" class="code-input" data-i18n-placeholder="courierPlaceholder" placeholder="Мыс: 48291045" autocomplete="off">
-
-        <button class="primary-btn" id="courierUnlockBtn" onclick="handleCourierUnlock()">
-          🔒 <span data-i18n="courierUnlockBtn">Тексеру және жәшікті ашу</span>
-        </button>
-
-        <div id="courierOccupiedWarning" class="hidden" style="margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 13px; font-weight: 700; line-height: 1.4;">
-          ⚠️ <span data-i18n="courierOccupiedMsg">Жәшік бос емес! Ішінде алдыңғы сәлемдеме жатыр. Иесі алғанша құлып ашылмайды.</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="langToggleBtn" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800/80 dark:bg-slate-800/80 bg-slate-100 border border-slate-700/60 dark:border-slate-700/60 border-slate-200 text-[11px] font-extrabold tracking-wide text-slate-200 dark:text-slate-200 text-slate-800 active:scale-95 transition shrink-0">
+            РУС
+          </button>
+          <button id="themeToggleBtn" type="button" aria-label="Theme" class="w-9 h-9 rounded-xl bg-slate-800/80 dark:bg-slate-800/80 bg-slate-100 border border-slate-700/60 dark:border-slate-700/60 border-slate-200 flex items-center justify-center text-base active:scale-95 transition shrink-0">
+            ☀️
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- ==================== OWNER VIEW ==================== -->
-    <div id="ownerView" class="hidden">
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="section-header">
-          <div class="section-title">🛡️ <span data-i18n="ownerControlTitle">Қашықтан басқару</span></div>
-          <div class="badges-row">
-            <span class="status-badge badge-closed" id="ownerDoorBadge" data-i18n="doorClosed">Жабық</span>
-          </div>
+      <!-- Екінші қатар: Ағымдағы рөл / мекенжай белгішесі + Баптау батырмасы -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="bg-[#131926] dark:bg-[#131926] bg-slate-100 px-3.5 py-2 rounded-2xl border border-slate-700/80 dark:border-slate-700/80 border-slate-200 flex items-center gap-2 min-w-0">
+          <span id="activeRoleIcon" class="text-sm shrink-0">👤</span>
+          <span id="activeRoleBadgeText" class="text-xs font-extrabold tracking-wide text-white dark:text-white text-slate-900 truncate">
+            Құрылғы иесі
+          </span>
+          <span id="swipeHintArrows" class="text-[10px] text-slate-500 font-semibold shrink-0">⇄</span>
         </div>
 
-        <div class="owner-box-state-banner state-empty" id="ownerBoxStateBanner">
-          <div>
-            <div class="state-banner-title" id="ownerStateBannerTitle">📭 Жәшік бос</div>
-            <div class="state-banner-sub" id="ownerStateBannerSub" data-i18n="boxEmptySub">Жәшік ішінде сәлемдеме жоқ, курьерге дайын</div>
-          </div>
-          <span class="status-badge owner-large-badge badge-empty" id="ownerStatePill" data-i18n="boxEmpty">Жәшік бос</span>
-        </div>
-
-        <button class="primary-btn green-btn" onclick="openUnlockConfirmModal()">
-          🔓 <span data-i18n="unlockBtn">Құлыпты ашу</span>
+        <button id="topSettingsBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/30 active:scale-95 transition shrink-0">
+          <span>⚙️</span>
+          <span data-i18n="btnSettings">Баптау</span>
         </button>
       </div>
 
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="section-header">
-          <div class="section-title">📋 <span data-i18n="expectedOrdersTitle">Күтілетін тапсырыстар</span></div>
-          <span id="ordersCountBadge" style="font-size: 13px; font-weight: 800; color: var(--text-secondary);">0</span>
+      <!-- Бұлттық байланыс статусы және нақты уақыт -->
+      <div class="bg-[#131926] dark:bg-[#131926] bg-slate-100 rounded-2xl px-3.5 py-2.5 border border-slate-700/80 dark:border-slate-700/80 border-slate-200 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 dot-pulse shrink-0"></span>
+          <span id="cloudStatusText" class="font-semibold text-slate-300 dark:text-slate-300 text-slate-700 truncate">AS Cloud қосылуда...</span>
+        </div>
+        <span id="liveClockText" class="font-mono text-slate-400 font-semibold shrink-0 ml-2">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. КУРЬЕР БЕТІ (COURIER VIEW) -->
+    <!-- ===================================================================== -->
+    <main id="courierView" class="hidden flex flex-col gap-3.5">
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">📦</span>
+            <h2 data-i18n="courierTitle" class="text-xl font-extrabold leading-tight dark:text-white text-slate-900">
+              Сәлемдемені<br/>салу
+            </h2>
+          </div>
+          <span id="courierBoxStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700/50 shrink-0">
+            Жәшік бос
+          </span>
         </div>
 
-        <input type="text" id="newOrderCode" class="text-input" data-i18n-placeholder="orderNumPlaceholder" placeholder="Тапсырыс № (мыс.: 48291045)">
-        <input type="text" id="newOrderNote" class="text-input" data-i18n-placeholder="orderNotePlaceholder" placeholder="Кімдікі / Дүкен (Әділ — Kaspi)">
+        <!-- Жеткізу мекенжайы -->
+        <div class="bg-[#131926] dark:bg-[#131926] bg-slate-100 rounded-2xl p-3.5 border border-slate-700/80 dark:border-slate-700/80 border-slate-200">
+          <div data-i18n="deliveryAddressLabel" class="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+            ЖЕТКІЗУ МЕКЕНЖАЙЫ
+          </div>
+          <div id="courierAddressValue" class="text-base font-extrabold mt-1 dark:text-white text-slate-900">
+            Мекенжай көрсетілмеген
+          </div>
+        </div>
 
-        <button class="primary-btn" onclick="addExpectedOrder()">
-          ➕ <span data-i18n="addOrderBtn">Қосу</span>
+        <!-- Тапсырыс нөмірін енгізу -->
+        <div class="flex flex-col gap-2">
+          <label for="courierOrderInput" data-i18n="courierInputLabel" class="text-xs font-semibold text-slate-300 dark:text-slate-300 text-slate-700">
+            Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:
+          </label>
+          <input
+            id="courierOrderInput"
+            type="text"
+            inputmode="text"
+            data-i18n-placeholder="courierInputPlaceholder"
+            placeholder="Мыс: 48291045"
+            class="w-full py-3.5 px-4 rounded-2xl bg-[#0d121d] dark:bg-[#0d121d] bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-center text-lg font-extrabold tracking-widest text-white dark:text-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <button id="courierUnlockBtn" type="button" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25">
+          <span>🔓</span>
+          <span data-i18n="courierUnlockBtn">Тексеру және жәшікті ашу</span>
         </button>
 
-        <div id="ordersListContainer" style="margin-top: 10px;"></div>
-      </div>
+        <p data-i18n="courierOneTimeWarn" class="text-center text-xs font-semibold text-amber-400">
+          Бір-ақ рет ашуға рұқсат!
+        </p>
+      </section>
+    </main>
 
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="section-header">
-          <div class="section-title">📸 <span data-i18n="lastPhotoTitle">Жәшік ішіндегі соңғы фото</span></div>
-          <button class="mini-action-btn" onclick="requestCameraSnapshot()">
-            🔄 <span data-i18n="captureBtn">Түсіру</span>
+    <!-- ===================================================================== -->
+    <!-- 3. ҚҰРЫЛҒЫ ИЕСІ БЕТІ (OWNER VIEW) -->
+    <!-- ===================================================================== -->
+    <main id="ownerView" class="flex flex-col gap-3.5">
+
+      <!-- 3.1. ҚАШЫҚТАН БАҚЫЛАУ -->
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">📱</span>
+            <h2 data-i18n="remoteControlTitle" class="text-lg font-extrabold leading-tight dark:text-white text-slate-900">
+              Қашықтан<br/>бақылау
+            </h2>
+          </div>
+
+          <button id="ownerDoorStatusBtn" type="button" class="px-3 py-2 rounded-2xl text-xs font-extrabold bg-emerald-950/90 text-emerald-400 border-2 border-emerald-600/60 shadow-md shrink-0 whitespace-nowrap transition">
+            Есік жабық
           </button>
         </div>
 
-        <div class="photo-frame" id="lastPhotoContainer">
-          <span data-i18n="noPhotoText">Әзірге фото жоқ. Есік жабылғанда автоматты түсіріледі немесе «Түсіру» батырмасын басыңыз.</span>
+        <!-- Ішкі жәшік күйі картасы -->
+        <div class="bg-[#0d191e] dark:bg-[#0d191e] bg-emerald-50/70 rounded-2xl p-4 border border-emerald-900/50 dark:border-emerald-900/50 border-emerald-200 flex items-center justify-between gap-3">
+          <p id="ownerInnerBoxDesc" data-i18n="boxEmptyDesc" class="text-xs text-slate-300 dark:text-slate-300 text-slate-600 leading-relaxed">
+            Жәшік ішінде сәлемдеме жоқ, курьерге дайын
+          </p>
+
+          <button id="ownerBoxEmptyActionBtn" type="button" class="px-4 py-3 rounded-2xl text-sm font-extrabold bg-emerald-900/80 hover:bg-emerald-800 text-emerald-300 border-2 border-emerald-500/60 shadow-md active:scale-95 transition shrink-0">
+            Жәшік бос
+          </button>
         </div>
-        <div id="lastPhotoTime" style="font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; text-align: right;"></div>
-      </div>
 
-      <div class="card">
-        <div class="section-header" style="margin-bottom: 8px;">
-          <div class="section-title">🕒 <span data-i18n="historyTitle">Соңғы ашылу тарихы</span></div>
-        </div>
-        <div id="historyListContainer"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== PIN MODAL ==================== -->
-  <div class="modal-overlay" id="pinModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">🔐 <span data-i18n="pinModalTitle">Иесі панеліне кіру</span></div>
-        <button class="close-modal-btn" onclick="closeModal('pinModal')">✕</button>
-      </div>
-      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;" data-i18n="pinModalDesc">Құпия PIN-кодты енгізіңіз (әдепкі: 1234):</p>
-      <input type="password" inputmode="numeric" maxlength="6" id="ownerPinInput" class="code-input" placeholder="••••">
-      <button class="primary-btn" onclick="verifyOwnerPin()" data-i18n="enterBtn">Кіру</button>
-    </div>
-  </div>
-
-  <!-- ==================== DEVICE REGISTRATION & FIRST-TIME ACTIVATION MODAL ==================== -->
-  <div class="modal-overlay" id="forcePinChangeModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" style="color: #38bdf8;">🛡️ <span data-i18n="forcePinTitle">Құрылғыны тіркеу (Активация)</span></div>
-      </div>
-      <div class="metal-plate-preview" style="margin-bottom: 12px;">
-        <div class="metal-plate-badge">AS SMART BOX • PASSPORT</div>
-        <div style="font-size: 13.5px; font-weight: 800;">Серия №: <span id="regBoxIdText" style="color: #38bdf8;">box_001</span></div>
-        <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Өндіруші: ЖК AS BUSINESS (Қазақстан)</div>
-      </div>
-      <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;" data-i18n="forcePinDesc">
-        Құрылғыны өз атыңызға тіркеу үшін аты-жөніңізді жазып, зауыттық <b>1234</b> кодының орнына жеке құпия PIN-кодыңызды орнатыңыз:
-      </p>
-      <input type="text" id="regOwnerNameInput" class="text-input" data-i18n-placeholder="regOwnerPlaceholder" placeholder="Иесінің аты-жөні (мыс: Әділ С.)">
-      <input type="password" inputmode="numeric" maxlength="6" id="forceNewPinInput" class="code-input" placeholder="Жаңа PIN (••••)">
-      <button class="primary-btn green-btn" onclick="saveForcedNewPin()" data-i18n="forcePinSaveBtn">Тіркеу және жалғастыру</button>
-    </div>
-  </div>
-
-  <!-- ==================== UNLOCK CONFIRM MODAL ==================== -->
-  <div class="modal-overlay" id="unlockConfirmModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">🔓 <span data-i18n="confirmUnlockTitle">Құлыпты ашуды растау</span></div>
-        <button class="close-modal-btn" onclick="closeModal('unlockConfirmModal')">✕</button>
-      </div>
-      <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 16px;" data-i18n="confirmUnlockText">
-        Жәшік құлпын қашықтан ашуға сенімдісіз бе?
-      </p>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <button class="mini-action-btn" style="justify-content: center; padding: 12px; font-size: 14px;" onclick="closeModal('unlockConfirmModal')" data-i18n="cancelBtn">Бас тарту</button>
-        <button class="primary-btn green-btn" style="padding: 12px; font-size: 14px;" onclick="confirmOwnerUnlock()" data-i18n="yesUnlockBtn">Иә, ашу</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== OWNER PASSPORT & INSTALL MODAL ==================== -->
-  <div class="modal-overlay" id="passportModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">🪪 <span data-i18n="passportTitle">Құрылғы төлқұжаты және орнату</span></div>
-        <button class="close-modal-btn" onclick="closeModal('passportModal')">✕</button>
-      </div>
-
-      <div class="metal-plate-preview">
-        <div class="metal-plate-badge">OFFICIAL METAL PASSPORT</div>
-        <div style="font-size: 15px; font-weight: 800;">AS Smart Box Pro</div>
-        <div style="font-size: 13px; font-weight: 700; margin-top: 4px;">Серия №: <span id="passportBoxId" style="color: #38bdf8;">box_001</span></div>
-        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Шығарылған күні: <span id="passportMfgDate">—</span></div>
-        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Тіркелу күйі: <span id="passportStatusText" style="color: #fbbf24; font-weight: 700;">Тіркелмеген</span></div>
-        <div style="font-size: 12.5px; margin-top: 4px;">Бастапқы PIN-код: <span style="color: #38bdf8; font-weight: 800;">1234</span></div>
-      </div>
-
-      <div class="sub-panel">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">📲 1-қадам: Қосымшаны телефонға орнату</div>
-        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
-          Қосымшаны басты экранға белгіше ретінде қосып алыңыз (Android Chrome: жоғарғы оң жақтағы <b>⋮</b> → <b>«Қосымшаны орнату»</b>; iPhone Safari: <b>↑</b> → <b>«На экран Домой»</b>).
-        </p>
-        <button class="primary-btn" onclick="triggerPwaInstall()">📲 Қосымшаны орнату</button>
-      </div>
-
-      <div class="sub-panel" style="margin-bottom: 0;">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">🔐 2-қадам: Құрылғыны тіркеу және басқару</div>
-        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
-          Алғаш рет қосылсаңыз — <b>1234</b> PIN-кодымен кіріп, құрылғыны өз атыңызға тіркеңіз. Бұрын тіркелген болсаңыз — жеке PIN-кодыңызды енгізіңіз:
-        </p>
-        <button class="primary-btn green-btn" onclick="closeModal('passportModal'); requestOwnerMode();">🔐 Иесі панеліне өту</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== OWNER SETTINGS MODAL ==================== -->
-  <div class="modal-overlay" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ <span data-i18n="settingsModalTitle">AS smart box — Баптау</span></div>
-        <button class="close-modal-btn" onclick="closeModal('settingsModal')">✕</button>
-      </div>
-
-      <!-- 1. Жәшікті үйдің Wi-Fi желісіне қосу -->
-      <div class="sub-panel">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">📶 <span data-i18n="wifiSetupTitle">Жәшікті үйдің Wi-Fi желісіне қосу</span></div>
-        <p id="wifiSetupSteps" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
-          1. Телефон Wi-Fi тізімінен <b>AS-Box-Setup</b> желісіне қосылыңыз.<br>
-          2. Төмендегі батырманы басып, үйіңіздің Wi-Fi атауы мен құпиясөзін енгізіңіз:
-        </p>
-        <a href="http://192.168.4.1" target="_blank" class="primary-btn" style="text-decoration: none;">🌐 <span data-i18n="openWifiPortalBtn">Wi-Fi баптау бетін ашу (192.168.4.1)</span></a>
-      </div>
-
-      <!-- 2. Жеткізу мекенжайы -->
-      <div class="sub-panel">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">📍 <span data-i18n="setAddressTitle">Жеткізу мекенжайы</span></div>
-        <input type="text" id="settingsAddressInput" class="text-input" data-i18n-placeholder="addressPlaceholder" placeholder="Мыс: Астана қ., Мәңгілік Ел 55, 12-пәтер">
-        <button class="primary-btn" onclick="saveBoxAddress()">💾 <span data-i18n="saveAddressBtn">Мекенжайды сақтау</span></button>
-      </div>
-
-      <!-- 3. Отбасылық PIN-кодты өзгерту -->
-      <div class="sub-panel">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">🔑 <span data-i18n="changePinTitle">Иесінің PIN-кодын өзгерту</span></div>
-        <input type="password" inputmode="numeric" maxlength="6" id="newOwnerPinInput" class="text-input" data-i18n-placeholder="newPinPlaceholder" placeholder="Жаңа 4 таңбалы PIN">
-        <button class="primary-btn" onclick="saveNewOwnerPin()">💾 <span data-i18n="savePinBtn">PIN-кодты сақтау</span></button>
-      </div>
-
-      <!-- 4. Құрылғының цифрлық төлқұжаты (Металл пластинка көшірмесі) -->
-      <div class="sub-panel">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">🪪 <span data-i18n="digitalPassportTitle">Құрылғы төлқұжаты (Резервтік көшірме)</span></div>
-        <div class="metal-plate-preview">
-          <div class="metal-plate-badge">ЖК AS BUSINESS • OFFICIAL PASSPORT</div>
-          <div style="font-size: 13px; font-weight: 800;">ID: <span id="settingsPassportId">box_001</span> • Иесі: <span id="settingsPassportOwner">—</span></div>
-          <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">Шығарылған күні: <span id="settingsPassportMfg">—</span></div>
-        </div>
-        <div id="hiddenOwnerPassportQr" class="hidden"></div>
-        <button class="primary-btn green-btn" onclick="downloadMetalPassportCard(currentBoxId, 'owner')">
-          📄 <span data-i18n="downloadPassportBtn">Төлқұжат файлын жүктеу (2 беттік PNG)</span>
+        <!-- Жәшікті ашу батырмасы -->
+        <button id="ownerUnlockBtn" type="button" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25">
+          <span>🔓</span>
+          <span data-i18n="ownerUnlockBtn">Жәшікті ашу</span>
         </button>
-      </div>
+      </section>
 
-      <!-- 5. Курьер QR-коды -->
-      <div class="sub-panel" style="text-align: center;">
-        <div id="courierQrContainer" class="qr-box"></div>
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
-          <span data-i18n="courierQrTitle">Курьер QR-коды (Сыртқы корпусқа)</span> (<span id="settingsQrBoxId">box_001</span>)
-        </div>
-        <button class="primary-btn" onclick="downloadQrCanvas('courierQrContainer', 'courier_qr')">
-          ⬇️ <span data-i18n="downloadCourierQrBtn">Курьер QR жүктеу</span>
-        </button>
-      </div>
-
-      <!-- 6. Датчик және жүйе көрсеткіштері -->
-      <div class="sub-panel">
-        <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.04em;" data-i18n="sensorsTitle">ДАТЧИК ЖӘНЕ ЖҮЙЕ КӨРСЕТКІШТЕРІ</div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label" data-i18n="distanceLabel">ҚАШЫҚТЫҚ</div>
-            <div class="metric-val" id="sensorDistanceVal">-- см</div>
+      <!-- 3.2. КҮТІЛЕТІН ТАПСЫРЫСТАР -->
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📦</span>
+            <h3 data-i18n="expectedOrdersTitle" class="text-base font-extrabold dark:text-white text-slate-900">
+              Күтілетін тапсырыстар
+            </h3>
           </div>
-          <div class="metric-box">
-            <div class="metric-label" data-i18n="occupancyLabel">ТОЛУ КҮЙІ</div>
-            <div class="metric-val" id="sensorOccupancyVal" style="color: #34d399;">Жәшік бос</div>
+          <span id="ordersCountBadge" class="text-sm font-extrabold text-slate-400">0</span>
+        </div>
+
+        <input
+          id="newOrderCodeInput"
+          type="text"
+          data-i18n-placeholder="orderCodePlaceholder"
+          placeholder="Тапсырыс № (мыс.: 48291045)"
+          class="w-full py-3 px-4 rounded-2xl bg-[#0d121d] dark:bg-[#0d121d] bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-sm font-semibold text-white dark:text-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+        />
+
+        <input
+          id="newOrderNoteInput"
+          type="text"
+          data-i18n-placeholder="orderNotePlaceholder"
+          placeholder="Кімдікі / Дүкен (Әділ — Kaspi)"
+          class="w-full py-3 px-4 rounded-2xl bg-[#0d121d] dark:bg-[#0d121d] bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-sm font-semibold text-white dark:text-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+        />
+
+        <button id="addOrderBtn" type="button" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/25">
+          <span class="text-base font-black">+</span>
+          <span data-i18n="addOrderBtn">Қосу</span>
+        </button>
+
+        <div id="ordersListContainer" class="flex flex-col gap-2 pt-1">
+          <div data-i18n="noActiveOrders" class="text-center text-xs text-slate-500 py-3">
+            Белсенді тапсырыстар жоқ
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 7. Деректерді өшіріп, басқа иеге өткізіп беру -->
-      <div class="sub-panel" style="margin-bottom: 0;">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 6px; color: #f87171;">⚠️ <span data-i18n="resetTitle">Жәшікті жаңа иеге босату</span></div>
-        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;" data-i18n="resetDesc">
-          Мекенжай, иесінің тіркелуі, тапсырыстар тізімі, фото және тарих өшіріліп, PIN-код бастапқы 1234 күйіне қайтарылады.
-        </p>
-        <button class="primary-btn danger-btn" onclick="openModal('resetConfirmModal')">
-          🗑️ <span data-i18n="resetBtn">Барлық деректі өшіріп, жәшікті босату</span>
+      <!-- 3.3. СУРЕТ-ДӘЛЕЛ (ФОТО-ФАКТ) -->
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🖼️</span>
+            <h3 data-i18n="photoProofTitle" class="text-base font-extrabold leading-tight dark:text-white text-slate-900">
+              Сурет-дәлел
+            </h3>
+          </div>
+
+          <button id="requestCapturePhotoBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-[#131c2e] hover:bg-slate-800 border border-slate-700 text-blue-400 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+            <span>📷</span>
+            <span data-i18n="btnCaptureNow">Түсіру</span>
+          </button>
+        </div>
+
+        <div class="w-full min-h-[190px] rounded-2xl bg-[#0b101b] dark:bg-[#0b101b] bg-slate-100 border border-dashed border-slate-700 dark:border-slate-700 border-slate-300 flex flex-col items-center justify-center p-4 text-center overflow-hidden relative">
+          <img id="proofPhotoImg" src="" alt="Proof" class="hidden w-full h-auto rounded-xl object-cover" />
+          <div id="proofPhotoPlaceholder" class="flex flex-col items-center gap-2.5 max-w-[260px]">
+            <span class="text-3xl">🖼️</span>
+            <p data-i18n="photoPlaceholderText" class="text-xs text-slate-400 leading-relaxed">
+              Есік жабылған сәтте немесе «Түсіру» батырмасын басқанда камера суреті осында жүктеледі
+            </p>
+          </div>
+        </div>
+
+        <div id="proofPhotoCaption" data-i18n="photoStatusWaiting" class="text-xs text-slate-400">
+          Соңғы түсірілім күтілуде...
+        </div>
+      </section>
+
+      <!-- 3.4. ТАПСЫРЫС ТАРИХЫ -->
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📜</span>
+            <h3 data-i18n="orderHistoryTitle" class="text-base font-extrabold leading-tight dark:text-white text-slate-900">
+              Тапсырыс тарихы
+            </h3>
+          </div>
+          <button id="clearHistoryBtn" type="button" data-i18n="btnClearHistory" class="text-xs font-bold text-slate-400 hover:text-rose-400 transition">
+            Тазалау
+          </button>
+        </div>
+
+        <div id="orderHistoryContainer" class="flex flex-col gap-2">
+          <div data-i18n="noHistoryYet" class="text-center text-xs text-slate-500 py-3">
+            Тарих журналы әзірге бос
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ: ЖӘШІКТІ АШУДЫ РАСТАУ ТЕРЕЗЕСІ -->
+  <!-- ======================================================================= -->
+  <div id="confirmUnlockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[360px] rounded-3xl p-5 flex flex-col gap-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-3xl flex items-center justify-center mx-auto">
+        🔓
+      </div>
+      <div>
+        <h3 data-i18n="confirmUnlockTitle" class="text-lg font-extrabold dark:text-white text-slate-900">Жәшікті ашуды растайсыз ба?</h3>
+        <p data-i18n="confirmUnlockDesc" class="text-xs text-slate-400 mt-1">Жәшіктің электронды құлпы қашықтан ашылады.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancelUnlockBtn" type="button" data-i18n="btnCancel" class="py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs">
+          Бас тарту
+        </button>
+        <button id="confirmUnlockProceedBtn" type="button" data-i18n="btnConfirmOpen" class="py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+          Иә, ашу
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== RESET CONFIRM MODAL ==================== -->
-  <div class="modal-overlay" id="resetConfirmModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" style="color: #f87171;">⚠️ Деректерді өшіруді растау</div>
-        <button class="close-modal-btn" onclick="closeModal('resetConfirmModal')">✕</button>
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 1: ҚҰРЫЛҒЫНЫ ТІРКЕУ (АЛҒАШҚЫ ТІРКЕЛУ) -->
+  <!-- ======================================================================= -->
+  <div id="ownerRegisterModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-card w-full max-w-[400px] max-h-[92vh] rounded-3xl p-5 flex flex-col gap-3.5 overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📫</span>
+          <h3 data-i18n="registerBoxTitle" class="text-lg font-extrabold dark:text-white text-slate-900">Құрылғыны тіркеу</h3>
+        </div>
+        <button id="closeRegisterModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
-      <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 16px;">
-        Барлық тапсырыстар, мекенжай, фото және тарих толығымен өшіріледі, ал PIN-код <b>1234</b> болып қайта орнатылады. Жалғастырасыз ба?
+
+      <div class="flex flex-col gap-1">
+        <label for="regBoxIdInput" data-i18n="regDeviceIdLabel" class="text-xs font-bold text-slate-300">Құрылғы ID:</label>
+        <input id="regBoxIdInput" type="text" placeholder="Мыс: box_001" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-sm font-extrabold text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="regAddressInput" data-i18n="registerAddressLabel" class="text-xs font-bold text-slate-300">Мекенжай тіркеу:</label>
+        <input id="regAddressInput" type="text" data-i18n-placeholder="registerAddressPlaceholder" placeholder="Мыс: Абай 1а" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <div class="bg-[#0d1320] rounded-2xl p-3 border border-slate-800 flex flex-col gap-2">
+        <div class="text-xs font-extrabold text-sky-400">📶 <span data-i18n="regWifiTitle">Wi-Fi тіркеу</span></div>
+        <input id="regWifiSsidInput" type="text" data-i18n-placeholder="regWifiSsidPlaceholder" placeholder="Wi-Fi атауы" class="w-full py-2.5 px-3 rounded-xl bg-[#080d17] border border-slate-700 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        <input id="regWifiPassInput" type="password" data-i18n-placeholder="regWifiPassPlaceholder" placeholder="Wi-Fi құпия сөзі" class="w-full py-2.5 px-3 rounded-xl bg-[#080d17] border border-slate-700 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="regProfilePinInput" data-i18n="regProfilePassLabel" class="text-xs font-bold text-slate-300">Профильге кіру құпия сөзін бекіту:</label>
+        <input id="regProfilePinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" class="w-full py-3 px-4 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-center text-lg font-extrabold tracking-[0.35em] text-white focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <button id="submitRegisterBtn" type="button" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg shadow-blue-600/30 active:scale-95 transition mt-1">
+        <span data-i18n="btnSave">Сақтау</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 1Б: ҚҰРЫЛҒЫ ИЕСІНІҢ КІРУ ТЕРЕЗЕСІ (ТІРКЕЛГЕННЕН КЕЙІН) -->
+  <!-- ======================================================================= -->
+  <div id="ownerLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[370px] rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🔐</span>
+          <h3 data-i18n="ownerLoginTitle" class="text-lg font-extrabold dark:text-white text-slate-900">Құрылғы иесі — Кіру</h3>
+        </div>
+        <button id="closeLoginModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="ownerLoginPinInput" data-i18n="enterPassLabel" class="text-xs font-bold text-slate-300">Құпия сөзді енгізіңіз:</label>
+        <input id="ownerLoginPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" class="w-full py-3.5 px-4 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-center text-xl font-extrabold tracking-[0.4em] text-white focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <button id="submitOwnerLoginBtn" type="button" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg shadow-blue-600/30 active:scale-95 transition">
+        <span data-i18n="btnEnter">Кіру</span>
+      </button>
+
+      <button id="openForgotPinModalBtn" type="button" data-i18n="forgotPinBtn" class="text-center text-xs font-bold text-blue-400 hover:text-blue-300 underline underline-offset-4 pt-0.5 transition">
+        Құпия сөзді ұмыттыңыз ба?
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 1В: ҚҰПИЯ СӨЗДІ ҚҰРЫЛҒЫ ID АРҚЫЛЫ ҚАЛПЫНА КЕЛТІРУ -->
+  <!-- ======================================================================= -->
+  <div id="forgotPinModal" class="hidden fixed inset-0 z-[52] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[380px] rounded-3xl p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🪪</span>
+          <h3 data-i18n="forgotPinTitle" class="text-base font-extrabold text-white">Құпия сөзді қалпына келтіру</h3>
+        </div>
+        <button id="closeForgotPinModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <p data-i18n="forgotPinDesc" class="text-xs text-slate-400 leading-relaxed">
+        Құрылғы төлқұжатындағы Құрылғы ID нөмірін енгізіп, жаңа құпия сөз орнатыңыз:
       </p>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <button class="mini-action-btn" style="justify-content: center; padding: 12px;" onclick="closeModal('resetConfirmModal')">Бас тарту</button>
-        <button class="primary-btn danger-btn" style="padding: 12px;" onclick="executeFactoryReset()">Иә, тазалау</button>
+
+      <div class="flex flex-col gap-1">
+        <label for="recoverBoxIdInput" data-i18n="regDeviceIdLabel" class="text-xs font-bold text-slate-300">Құрылғы ID:</label>
+        <input id="recoverBoxIdInput" type="text" placeholder="Мыс: box_001" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-sm font-extrabold text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="recoverNewPinInput" data-i18n="newPassPlaceholder" class="text-xs font-bold text-slate-300">Жаңа құпия сөз:</label>
+        <input id="recoverNewPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" class="w-full py-3 px-4 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-center text-lg font-extrabold tracking-[0.35em] text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <button id="submitRecoverPinBtn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 active:scale-95 transition mt-1">
+        <span data-i18n="btnSave">Сақтау</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 2: ИЕСІНІҢ БАПТАУ ТЕРЕЗЕСІ -->
+  <!-- ======================================================================= -->
+  <div id="ownerSettingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-card w-full max-w-[400px] max-h-[90vh] rounded-3xl p-4 sm:p-5 flex flex-col gap-4 overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between sticky top-0 bg-[#1e2636] dark:bg-[#1e2636] bg-white pb-2 border-b border-slate-700 z-10">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h3 data-i18n="settingsModalTitle" class="text-base font-extrabold dark:text-white text-slate-900">AS smart box — Баптау</h3>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 1. Жәшікті үй Wi-Fi желісіне қосу нұсқаулығы -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col gap-2.5">
+        <div class="text-xs font-extrabold text-sky-400">📶 <span data-i18n="wifiGuideTitle">Жәшікті үй Wi-Fi желісіне қосу</span></div>
+        <p data-i18n="wifiGuideStep1" class="text-[11px] text-slate-300 leading-relaxed">
+          1. Телефонның Wi-Fi тізімінен <b>AS-Box-Setup</b> желісіне қосылыңыз.
+        </p>
+        <p data-i18n="wifiGuideStep2" class="text-[11px] text-slate-300 leading-relaxed">
+          2. Төмендегі батырманы басып, үй Wi-Fi атауы мен құпия сөзін енгізіңіз:
+        </p>
+        <a href="http://192.168.4.1" target="_blank" rel="noopener" class="w-full py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md shadow-blue-600/25">
+          <span>🌐</span>
+          <span data-i18n="btnOpenWifiPortal">Wi-Fi баптау бетін ашу (192.168.4.1)</span>
+        </a>
+      </div>
+
+      <!-- 2. Курьерге арналған QR-код -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col items-center gap-2.5">
+        <div class="w-full text-xs font-extrabold text-amber-400">📦 <span data-i18n="setCourierQrSection">Курьерге арналған QR-код</span></div>
+        <div id="courierQrBox" class="bg-white p-2.5 rounded-2xl"></div>
+        <button id="downloadCourierQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+          ⬇️ <span data-i18n="btnDownloadCourierQr">Курьер QR-кодын жүктеу</span>
+        </button>
+      </div>
+
+      <!-- 3. Тіркеу деректерін өшіріп, басқа адамға босату -->
+      <div class="bg-rose-950/30 rounded-2xl p-3.5 border border-rose-800/50 flex flex-col gap-2.5">
+        <div class="text-xs font-extrabold text-rose-400">⚠️ <span data-i18n="setResetSection">Жәшікті басқа адамға босату</span></div>
+        <p data-i18n="setResetDesc" class="text-[11px] text-slate-400 leading-relaxed">
+          Барлық тіркеу деректерін (мекенжай, Wi-Fi, құпия сөз, тапсырыстар) толық тазалап, жаңа иесіне дайындайды.
+        </p>
+        <button id="openConfirmResetModalBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-md">
+          🗑️ <span data-i18n="btnFactoryReset">Тіркеу деректерін өшіріп, босату</span>
+        </button>
+      </div>
+
+      <!-- 4. Бас бетке қайту батырмасы -->
+      <button id="backToHomeFromSettingsBtn" type="button" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold flex items-center justify-center gap-1.5">
+        <span>🏠</span>
+        <span data-i18n="btnBackHome">Бас бетке қайту</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 2Б: ЖӘШІКТІ БОСАТУДЫ РАСТАУ ТЕРЕЗЕСІ -->
+  <!-- ======================================================================= -->
+  <div id="confirmResetModal" class="hidden fixed inset-0 z-[55] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[360px] rounded-3xl p-5 flex flex-col gap-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-3xl flex items-center justify-center mx-auto">
+        ⚠️
+      </div>
+      <div>
+        <h3 data-i18n="confirmResetTitle" class="text-lg font-extrabold text-white">Жәшікті босатуды растайсыз ба?</h3>
+        <p data-i18n="confirmResetDesc" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+          Барлық тіркеу деректері, мекенжай, Wi-Fi баптаулары және құпия сөз толық өшіріледі. Бұл әрекетті кері қайтару мүмкін емес!
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancelResetBtn" type="button" data-i18n="btnCancel" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+          Бас тарту
+        </button>
+        <button id="confirmResetProceedBtn" type="button" data-i18n="btnConfirmReset" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">
+          Иә, толық өшіру
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== FACTORY / ОТК MODAL ==================== -->
-  <div class="modal-overlay" id="factoryPinModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" style="color: #fbbf24;">🏭 Өндіруші режимі</div>
-        <button class="close-modal-btn" onclick="closeModal('factoryPinModal')">✕</button>
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 3А: ӨНДІРУШІ ПАНЕЛІНЕ КІРУ ҚҰПИЯ СӨЗІ -->
+  <!-- ======================================================================= -->
+  <div id="factoryAuthModal" class="hidden fixed inset-0 z-[55] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[350px] rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🏭</span>
+          <h3 class="text-base font-extrabold text-amber-400">Өндіруші панелі — Кіру</h3>
+        </div>
+        <button id="closeFactoryAuthBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
-      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Өндірушінің құпия PIN-кодын енгізіңіз:</p>
-      <input type="password" inputmode="numeric" maxlength="6" id="factoryPinInput" class="code-input" placeholder="••••••">
-      <button class="primary-btn amber-btn" onclick="verifyFactoryPin()">Ашу</button>
+      <div class="flex flex-col gap-1.5">
+        <label for="factoryAuthPinInput" class="text-xs font-bold text-slate-300">Өндіруші құпия сөзін енгізіңіз:</label>
+        <input id="factoryAuthPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="••••••" class="w-full py-3.5 px-4 rounded-2xl bg-[#0a0f1c] border border-slate-700 text-center text-xl font-extrabold tracking-[0.35em] text-white focus:outline-none focus:border-amber-500" />
+      </div>
+      <button id="submitFactoryAuthBtn" type="button" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-95 transition">
+        Кіру
+      </button>
     </div>
   </div>
 
-  <div class="modal-overlay" id="factoryModal">
-    <div class="modal-card">
-      <div class="modal-header" style="align-items: center;">
-        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
-          <div class="brand-logo" style="width: 38px; height: 38px; font-size: 15px; border-radius: 11px;">AS</div>
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 3Б: ӨНДІРУШІ ЖӘНЕ ОТК ПУЛЬТІ -->
+  <!-- ======================================================================= -->
+  <div id="factoryModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-card w-full max-w-[410px] max-h-[92vh] rounded-3xl p-4 sm:p-5 flex flex-col gap-4 overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shrink-0">AS</div>
           <div>
-            <div style="font-size: 16.5px; font-weight: 800; line-height: 1.2;">AS smart box</div>
-            <div style="font-size: 12px; font-weight: 700; color: #fbbf24; margin-top: 2px;">🏭 Өндіруші және ОТК пульті</div>
+            <div class="text-base font-extrabold text-white leading-tight">AS smart box</div>
+            <div class="text-xs font-extrabold text-amber-400">🏭 Өндіруші және ОТК пульті</div>
           </div>
         </div>
-        <button class="close-modal-btn" onclick="closeModal('factoryModal')">✕</button>
+        <button id="closeFactoryModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
 
-      <div class="sub-panel">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-          <span style="font-size: 13px; color: var(--text-secondary); font-weight: 700;">Өндіріс кезегі:</span>
-          <span id="factoryQueueBadge" style="font-size: 13px; font-weight: 800; color: #fbbf24;">Кезек: #001</span>
+      <!-- 1. Өндіріс кезегі және Веб-қосымша домені -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-semibold">Өндіріс кезегі:</span>
+          <span id="factoryQueueLabel" class="font-extrabold text-amber-400">Кезек: #001</span>
         </div>
-        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <input type="text" id="factoryBoxIdInput" class="text-input" style="margin-bottom: 0;" value="box_001" placeholder="box_001">
-          <button class="primary-btn amber-btn" style="width: auto; padding: 0 16px;" onclick="generateFactoryQrs()">Жасау</button>
+        <div class="flex gap-2">
+          <input id="factoryBoxIdInput" type="text" value="box_001" class="flex-1 min-w-0 py-2.5 px-3 rounded-xl bg-[#080d17] border border-slate-700 text-sm font-extrabold text-white" />
+          <button id="factoryApplyBoxBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0">
+            Жасау
+          </button>
         </div>
-        <button class="mini-action-btn" style="width: 100%; justify-content: center; padding: 9px;" onclick="incrementNextFactoryBox()">
+        <button id="factoryNextBoxBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
           ➕ +1 Келесі жәшікке өту
         </button>
 
-        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
-          <label style="display: block; font-size: 11.5px; color: var(--text-secondary); font-weight: 700; margin-bottom: 5px;">🌐 Веб-қосымша домені (QR-код сілтемесі):</label>
-          <input type="text" id="factoryDomainInput" class="text-input" style="margin-bottom: 0; font-size: 13px;" placeholder="https://as-smart-box.vercel.app" onchange="saveCustomAppDomain()">
+        <div class="flex flex-col gap-1 pt-1">
+          <label for="factoryDomainInput" class="text-[11px] font-bold text-slate-300">🌐 Веб-қосымша домені (QR-код сілтемесі):</label>
+          <input id="factoryDomainInput" type="text" value="https://as-smart-box.vercel.app" class="w-full py-2.5 px-3 rounded-xl bg-[#080d17] border border-slate-700 text-xs font-bold text-white" />
         </div>
       </div>
 
-      <div class="sub-panel" style="text-align: center;">
-        <div style="font-size: 13.5px; font-weight: 800; color: #60a5fa; margin-bottom: 4px;">🪪 Металл пластинкаға (2 беттік Төлқұжат + QR)</div>
-        <div id="factoryOwnerQr" class="qr-box"></div>
-        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;" id="factoryPassportText">
-          AS smart box • Серия №: box_001 • Бастапқы PIN: 1234
+      <!-- 2. Сыртқы корпусқа (Курьер QR-коды) -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col items-center gap-3">
+        <div class="text-xs font-extrabold text-slate-200 text-center">
+          📦 Сыртқы корпусқа (Курьер QR-коды)
         </div>
-        <button class="primary-btn green-btn" style="margin-bottom: 8px;" onclick="downloadMetalPassportCard(document.getElementById('factoryBoxIdInput').value.trim() || 'box_001', 'factory')">
-          🪪 Металл төлқұжат макетін жүктеу (Гравировкаға)
+        <div id="factoryCourierQrBox" class="bg-white p-3 rounded-2xl"></div>
+        <button id="downloadFactoryCourierQrBtn" type="button" class="w-full py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs leading-snug shadow-lg shadow-amber-500/20">
+          ⬇️ Курьер QR-кодын жүктеу<br/>(Корпусқа)
         </button>
-        <button class="mini-action-btn" style="width: 100%; justify-content: center; padding: 10px; margin-bottom: 14px;" onclick="downloadQrCanvas('factoryOwnerQr', 'owner_qr_only')">
-          ⬇️ Тек Иесі QR-кодын жүктеу
-        </button>
+      </div>
 
-        <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
-          <div style="font-size: 13.5px; font-weight: 800; margin-bottom: 4px;">📦 Сыртқы корпусқа (Курьер QR-коды)</div>
-          <div id="factoryCourierQr" class="qr-box"></div>
-          <button class="primary-btn amber-btn" onclick="downloadQrCanvas('factoryCourierQr', 'courier_engrave_qr')">
-            ⬇️ Курьер QR-кодын жүктеу (Корпусқа)
+      <!-- 3. Цехтық тексеріс (ОТК Тест) -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col gap-2.5">
+        <div class="text-xs font-extrabold text-slate-200">🔬 Цехтық тексеріс (ОТК Тест)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="factoryTestLockBtn" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold leading-snug">
+            🔒 Құлыпты<br/>тексеру
+          </button>
+          <button id="factoryTestCamBtn" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold leading-snug">
+            📸 Камераны<br/>тексеру
           </button>
         </div>
+        <button id="factoryResetBoxBtn" type="button" class="w-full py-3 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/60 text-rose-300 text-xs font-extrabold leading-snug">
+          🧹 Тесттен кейін зауыттық күйге тазалау
+        </button>
       </div>
 
-      <div class="sub-panel" style="margin-bottom: 0;">
-        <div style="font-size: 13.5px; font-weight: 800; margin-bottom: 8px;">🔬 Цехтық тексеріс (ОТК Тест)</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-          <button class="mini-action-btn" style="justify-content: center; padding: 10px;" onclick="factoryTestUnlock()">🔓 Құлыпты тексеру</button>
-          <button class="mini-action-btn" style="justify-content: center; padding: 10px;" onclick="requestCameraSnapshot()">📸 Камераны тексеру</button>
+      <!-- 4. Құрылғы төлқұжаты (2 беттік баспаға арналған макет) -->
+      <div class="bg-[#0d1320] rounded-2xl p-3.5 border border-slate-800 flex flex-col items-center gap-3">
+        <div class="text-xs font-extrabold text-blue-400 text-center">
+          🪪 Құрылғы төлқұжаты (Қағазға басуға арналған 2 бет)
         </div>
-        <button class="primary-btn danger-btn" style="padding: 11px;" onclick="executeFactoryReset()">
-          🧹 Тесттен кейін зауыттық күйге тазалау
+        <div id="factoryPassportCaption" class="text-[11px] text-slate-400 text-center">
+          AS smart box • Серия №: box_001
+        </div>
+        <button id="openPassportPreviewBtn" type="button" class="w-full py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs leading-snug shadow-lg shadow-emerald-600/25">
+          <div>Төлқұжат макетін ашу</div>
+          <div class="text-emerald-100 font-bold">(2-беттік PNG баспаға)</div>
         </button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toastMsg"></div>
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ 4: 2 БЕТТІК ТӨЛҚҰЖАТ (PASSPORT) МАКЕТІ -->
+  <!-- ======================================================================= -->
+  <div id="passportModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-card w-full max-w-[420px] max-h-[94vh] rounded-3xl p-4 flex flex-col gap-3 overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <h3 id="passportModalHeader" class="text-sm font-extrabold text-white">🪪 Төлқұжат (box_001)</h3>
+        <button id="closePassportModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
 
+      <div class="w-full rounded-2xl overflow-hidden border border-slate-700 bg-white">
+        <img id="passportGeneratedImg" src="" alt="Passport PNG" class="w-full h-auto block" />
+      </div>
+
+      <div class="bg-blue-950/50 border border-blue-800/60 rounded-2xl p-3 text-[11px] text-blue-200 leading-relaxed">
+        💡 <b>Сақтау және басып шығару:</b> Жоғарыдағы суретті саусақпен <b>басып тұрып «Суретті сақтау»</b> таңдаңыз немесе «Жүктеу» батырмасын басып қарапайым қағазға басып шығарыңыз!
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="closePassportBottomBtn" type="button" class="py-3 rounded-2xl bg-slate-800 text-white font-bold text-xs">
+          Жабу
+        </button>
+        <button id="downloadPassportPngBtn" type="button" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+          ⬇️ Жүктеу
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ХАБАРЛАМА (TOAST) -->
+  <!-- ======================================================================= -->
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] max-w-[90vw] px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-xs font-bold shadow-2xl text-center"></div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ЛОГИКАСЫ -->
+  <!-- ======================================================================= -->
   <script>
-    // ==================== CONFIGURATION ====================
     const FIREBASE_DB_URL = "https://smartbox-as-default-rtdb.firebaseio.com";
-    const DEFAULT_PUBLIC_URL = "https://as-smart-box.vercel.app";
-    const FACTORY_MASTER_PIN = "998877";
-
-    function getBaseAppUrl() {
-      const savedDomain = localStorage.getItem("as_box_custom_domain");
-      if (savedDomain && savedDomain.startsWith("http")) {
-        return savedDomain.replace(/\/+$/, "");
-      }
-      if (window.location.protocol.startsWith("http") && !window.location.hostname.includes("googleusercontent")) {
-        return window.location.origin + window.location.pathname.replace(/\/+$/, "");
-      }
-      return DEFAULT_PUBLIC_URL;
-    }
-
-    function getTodayDateFormatted() {
-      const d = new Date();
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yyyy = d.getFullYear();
-      return `${dd}.${mm}.${yyyy}`;
-    }
+    const FACTORY_SECRET_PIN = "998877";
 
     const urlParams = new URLSearchParams(window.location.search);
-    let currentBoxId = urlParams.get("box") || "box_001";
-    const urlMode = urlParams.get("mode");
-    const hasBoxParam = urlParams.has("box");
+    const hasCourierQrParam = urlParams.has("box");
+    let activeBoxId = (urlParams.get("box") || localStorage.getItem("as_active_box") || "box_001").trim();
+    localStorage.setItem("as_active_box", activeBoxId);
 
-    let currentLang = localStorage.getItem("as_box_lang") || "kk";
-    let currentTheme = localStorage.getItem("as_box_theme") || "dark";
-    let isOwnerAuthenticated = false;
-    let deferredInstallPrompt = null;
-
-    let boxState = {
-      address: "",
-      ownerPin: "1234",
-      ownerName: "",
-      isActivated: false,
-      manufacturedDate: getTodayDateFormatted(),
-      isOccupied: false,
-      doorClosed: true,
-      sensorDistance: 42,
-      expectedOrders: {},
-      accessLogs: [],
-      lastPhoto: "",
-      lastPhotoInfo: ""
-    };
-
-    // ==================== TRANSLATIONS ====================
-    const i18n = {
-      kk: {
-        deviceIdLabel: "Құрылғы ID:",
-        tabCourier: "Курьер",
-        tabOwner: "Иесі",
-        btnSettings: "Баптау",
-        cloudConnecting: "AS Cloud қосылуда...",
-        cloudOnline: "AS Cloud қосулы",
-        cloudOffline: "Офлайн режим (Желі жоқ)",
-        courierTitle: "Сәлемдемені жеткізу",
-        boxEmpty: "Жәшік бос",
-        boxOccupied: "Жәшік бос емес",
-        boxEmptySub: "Жәшік ішінде сәлемдеме жоқ, курьерге дайын",
-        boxOccupiedSub: "Ішінде сәлемдеме бар — алып кетуді күтуде",
-        doorClosed: "Жабық",
-        doorOpen: "Ашық",
-        deliveryAddressLabel: "ЖЕТКІЗУ МЕКЕНЖАЙЫ",
-        addressNotSet: "Мекенжай көрсетілмеген",
-        loading: "Жүктелуде...",
-        courierInputLabel: "Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:",
-        courierPlaceholder: "Мыс: 48291045",
-        courierUnlockBtn: "Тексеру және жәшікті ашу",
-        courierOccupiedMsg: "Жәшік бос емес! Ішінде алдыңғы сәлемдеме жатыр. Иесі алғанша құлып ашылмайды.",
-        ownerControlTitle: "Қашықтан басқару",
-        unlockBtn: "Құлыпты ашу",
-        expectedOrdersTitle: "Күтілетін тапсырыстар",
-        orderNumPlaceholder: "Тапсырыс № (мыс.: 48291045)",
-        orderNotePlaceholder: "Кімдікі / Дүкен (Әділ — Kaspi)",
-        addOrderBtn: "Қосу",
-        noOrdersText: "Әзірге күтілетін тапсырыстар жоқ.",
-        lastPhotoTitle: "Жәшік ішіндегі соңғы фото",
-        captureBtn: "Түсіру",
-        noPhotoText: "Әзірге фото жоқ. Есік жабылғанда автоматты түсіріледі немесе «Түсіру» батырмасын басыңыз.",
-        historyTitle: "Соңғы ашылу тарихы",
-        pinModalTitle: "Иесі панеліне кіру",
-        pinModalDesc: "Құпия PIN-кодты енгізіңіз (әдепкі: 1234):",
-        enterBtn: "Кіру",
-        forcePinTitle: "Құрылғыны тіркеу (Активация)",
-        forcePinDesc: "Құрылғыны өз атыңызға тіркеу үшін аты-жөніңізді жазып, зауыттық 1234 кодының орнына жеке құпия PIN-кодыңызды орнатыңыз:",
-        regOwnerPlaceholder: "Иесінің аты-жөні (мыс: Әділ С.)",
-        forcePinSaveBtn: "Тіркеу және жалғастыру",
-        confirmUnlockTitle: "Құлыпты ашуды растау",
-        confirmUnlockText: "Жәшік құлпын қашықтан ашуға сенімдісіз бе?",
-        cancelBtn: "Бас тарту",
-        yesUnlockBtn: "Иә, ашу",
-        passportTitle: "Құрылғы төлқұжаты және орнату",
-        settingsModalTitle: "AS smart box — Баптау",
-        digitalPassportTitle: "Құрылғы төлқұжаты (Резервтік көшірме)",
-        downloadPassportBtn: "Төлқұжат файлын жүктеу (2 беттік PNG)",
-        courierQrTitle: "Курьер QR-коды (Сыртқы корпусқа)",
-        downloadCourierQrBtn: "Курьер QR жүктеу",
-        setAddressTitle: "Жеткізу мекенжайы",
-        addressPlaceholder: "Мыс: Астана қ., Мәңгілік Ел 55, 12-пәтер",
-        saveAddressBtn: "Мекенжайды сақтау",
-        wifiSetupTitle: "Жәшікті үйдің Wi-Fi желісіне қосу",
-        openWifiPortalBtn: "Wi-Fi баптау бетін ашу (192.168.4.1)",
-        changePinTitle: "Иесінің PIN-кодын өзгерту",
-        newPinPlaceholder: "Жаңа 4 таңбалы PIN",
-        savePinBtn: "PIN-кодты сақтау",
-        sensorsTitle: "ДАТЧИК ЖӘНЕ ЖҮЙЕ КӨРСЕТКІШТЕРІ",
-        distanceLabel: "ҚАШЫҚТЫҚ",
-        occupancyLabel: "ТОЛУ КҮЙІ",
-        resetTitle: "Жәшікті жаңа иеге босату",
-        resetDesc: "Мекенжай, иесінің тіркелуі, тапсырыстар тізімі, фото және тарих өшіріліп, PIN-код бастапқы 1234 күйіне қайтарылады.",
-        resetBtn: "Барлық деректі өшіріп, жәшікті босату"
-      },
-      ru: {
-        deviceIdLabel: "ID устройства:",
-        tabCourier: "Курьер",
-        tabOwner: "Владелец",
-        btnSettings: "Настройки",
-        cloudConnecting: "Подключение к AS Cloud...",
-        cloudOnline: "AS Cloud подключен",
-        cloudOffline: "Офлайн режим (Нет сети)",
-        courierTitle: "Доставка посылки",
-        boxEmpty: "Ящик пуст",
-        boxOccupied: "Ящик занят",
-        boxEmptySub: "Внутри посылок нет, ящик готов для курьера",
-        boxOccupiedSub: "Внутри посылка — ожидает получения",
-        doorClosed: "Закрыто",
-        doorOpen: "Открыто",
-        deliveryAddressLabel: "АДРЕС ДОСТАВКИ",
-        addressNotSet: "Адрес не указан",
-        loading: "Загрузка...",
-        courierInputLabel: "Введите номер заказа или последние 5 цифр:",
-        courierPlaceholder: "Напр.: 48291045",
-        courierUnlockBtn: "Проверить и открыть ящик",
-        courierOccupiedMsg: "Ящик занят! Внутри лежит предыдущая посылка. Замок не откроется, пока владелец не заберёт её.",
-        ownerControlTitle: "Удалённое управление",
-        unlockBtn: "Открыть замок",
-        expectedOrdersTitle: "Ожидаемые заказы",
-        orderNumPlaceholder: "№ заказа (напр.: 48291045)",
-        orderNotePlaceholder: "Кому / Магазин (Адиль — Kaspi)",
-        addOrderBtn: "Добавить",
-        noOrdersText: "Ожидаемых заказов пока нет.",
-        lastPhotoTitle: "Последнее фото внутри ящика",
-        captureBtn: "Снять",
-        noPhotoText: "Фото пока нет. Снимается автоматически при закрытии двери или нажмите «Снять».",
-        historyTitle: "История последних открытий",
-        pinModalTitle: "Вход в панель владельца",
-        pinModalDesc: "Введите секретный PIN-код (по умолчанию: 1234):",
-        enterBtn: "Войти",
-        forcePinTitle: "Регистрация устройства (Активация)",
-        forcePinDesc: "Чтобы зарегистрировать устройство на себя, укажите имя и замените заводской код 1234 на свой личный PIN-код:",
-        regOwnerPlaceholder: "Имя владельца (напр.: Адиль С.)",
-        forcePinSaveBtn: "Зарегистрировать и продолжить",
-        confirmUnlockTitle: "Подтверждение открытия",
-        confirmUnlockText: "Вы уверены, что хотите удалённо открыть замок ящика?",
-        cancelBtn: "Отмена",
-        yesUnlockBtn: "Да, открыть",
-        passportTitle: "Паспорт устройства и установка",
-        settingsModalTitle: "AS smart box — Настройки",
-        digitalPassportTitle: "Паспорт устройства (Резервная копия)",
-        downloadPassportBtn: "Скачать файл паспорта (2-сторонний PNG)",
-        courierQrTitle: "QR-код курьера (На внешний корпус)",
-        downloadCourierQrBtn: "Скачать QR курьера",
-        setAddressTitle: "Адрес доставки",
-        addressPlaceholder: "Напр.: г. Астана, Мәңгілік Ел 55, кв. 12",
-        saveAddressBtn: "Сохранить адрес",
-        wifiSetupTitle: "Подключение ящика к домашнему Wi-Fi",
-        openWifiPortalBtn: "Открыть страницу настройки Wi-Fi (192.168.4.1)",
-        changePinTitle: "Смена PIN-кода владельца",
-        newPinPlaceholder: "Новый 4-значный PIN",
-        savePinBtn: "Сохранить PIN-код",
-        sensorsTitle: "ПОКАЗАТЕЛИ ДАТЧИКОВ И СИСТЕМЫ",
-        distanceLabel: "РАССТОЯНИЕ",
-        occupancyLabel: "ЗАПОЛНЕННОСТЬ",
-        resetTitle: "Освободить ящик для нового владельца",
-        resetDesc: "Адрес, регистрация владельца, список заказов, фото и история будут удалены, а PIN-код сброшен на 1234.",
-        resetBtn: "Удалить все данные и очистить ящик"
-      }
-    };
-
-    // ==================== INITIALIZATION ====================
-    window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("headerBoxId").textContent = currentBoxId;
-      document.getElementById("passportBoxId").textContent = currentBoxId;
-      document.getElementById("regBoxIdText").textContent = currentBoxId;
-      document.getElementById("settingsQrBoxId").textContent = currentBoxId;
-
-      applyTheme(currentTheme);
-      applyTranslations();
-      startClock();
-
-      // Қауіпсіздік: Курьер QR сілтемесінде (?box=...) ауыстырғыш толық жасырылады
-      if (hasBoxParam && urlMode !== "owner") {
-        document.getElementById("roleSwitcher").classList.add("hidden");
-        switchMode("courier");
-      } else if (urlMode === "owner") {
-        document.getElementById("roleSwitcher").classList.remove("hidden");
-        openModal("passportModal");
-      }
-
-      loadBoxDataFromCloud();
-      setInterval(loadBoxDataFromCloud, 4000);
-    });
-
-    function startClock() {
-      const update = () => {
-        const now = new Date();
-        const el = document.getElementById("clockText");
-        if (el) el.textContent = now.toTimeString().slice(0, 8);
-      };
-      update();
-      setInterval(update, 1000);
-    }
-
-    function switchMode(mode) {
-      const courierView = document.getElementById("courierView");
-      const ownerView = document.getElementById("ownerView");
-      const tabCourierBtn = document.getElementById("tabCourierBtn");
-      const tabOwnerBtn = document.getElementById("tabOwnerBtn");
-      const settingsBtn = document.getElementById("openSettingsBtn");
-
-      if (mode === "owner") {
-        courierView.classList.add("hidden");
-        ownerView.classList.remove("hidden");
-        tabCourierBtn.classList.remove("active");
-        tabOwnerBtn.classList.add("active");
-        settingsBtn.classList.remove("hidden");
-      } else {
-        ownerView.classList.add("hidden");
-        courierView.classList.remove("hidden");
-        tabOwnerBtn.classList.remove("active");
-        tabCourierBtn.classList.add("active");
-        settingsBtn.classList.add("hidden");
-      }
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt = null;
-      } else {
-        showToast(currentLang === "kk"
-          ? "Браузер мәзірінен (⋮) «Қосымшаны орнату» тармағын басыңыз"
-          : "В меню браузера (⋮) выберите «Установить приложение»");
-      }
-    }
-
-    // ==================== THEME & LANGUAGE ====================
-    function toggleTheme() {
-      currentTheme = currentTheme === "dark" ? "light" : "dark";
-      localStorage.setItem("as_box_theme", currentTheme);
-      applyTheme(currentTheme);
-    }
-
-    function applyTheme(theme) {
-      if (theme === "light") {
-        document.body.classList.add("light-theme");
-        document.getElementById("themeToggleBtn").textContent = "🌙";
-      } else {
-        document.body.classList.remove("light-theme");
-        document.getElementById("themeToggleBtn").textContent = "☀️";
-      }
-    }
-
-    function toggleLang() {
-      currentLang = currentLang === "kk" ? "ru" : "kk";
-      localStorage.setItem("as_box_lang", currentLang);
-      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
-      applyTranslations();
-      renderBoxState();
-    }
-
-    function applyTranslations() {
-      const dict = i18n[currentLang];
-      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
-      });
-      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-        const key = el.getAttribute("data-i18n-placeholder");
-        if (dict[key]) el.placeholder = dict[key];
-      });
-      const wifiStepsEl = document.getElementById("wifiSetupSteps");
-      if (wifiStepsEl) {
-        wifiStepsEl.innerHTML = currentLang === "kk"
-          ? "1. Телефон Wi-Fi тізімінен <b>AS-Box-Setup</b> желісіне қосылыңыз.<br>2. Төмендегі батырманы басып, үйіңіздің Wi-Fi атауы мен құпиясөзін енгізіңіз:"
-          : "1. Подключитесь в списке Wi-Fi телефона к сети <b>AS-Box-Setup</b>.<br>2. Нажмите кнопку ниже и введите имя и пароль вашего домашнего Wi-Fi:";
-      }
-    }
-
-    function requestOwnerMode() {
-      if (hasBoxParam && urlMode !== "owner") {
-        return;
-      }
-      if (isOwnerAuthenticated) {
-        if ((boxState.ownerPin || "1234") === "1234") {
-          document.getElementById("forceNewPinInput").value = "";
-          document.getElementById("regOwnerNameInput").value = boxState.ownerName || "";
-          openModal("forcePinChangeModal");
-          return;
-        }
-        switchMode("owner");
-        return;
-      }
-      document.getElementById("ownerPinInput").value = "";
-      openModal("pinModal");
-    }
-
-    function verifyOwnerPin() {
-      const entered = document.getElementById("ownerPinInput").value.trim();
-      const validPin = boxState.ownerPin || "1234";
-      if (entered === validPin) {
-        isOwnerAuthenticated = true;
-        closeModal("pinModal");
-
-        // Егер зауыттық 1234 кодымен кірсе — міндетті түрде тіркеліп, жаңа PIN орнатуды талап етеді
-        if (validPin === "1234") {
-          document.getElementById("forceNewPinInput").value = "";
-          document.getElementById("regOwnerNameInput").value = boxState.ownerName || "";
-          document.getElementById("regBoxIdText").textContent = currentBoxId;
-          openModal("forcePinChangeModal");
-        } else {
-          switchMode("owner");
-          showToast(currentLang === "kk" ? "✅ Иесі панелі ашылды" : "✅ Панель владельца открыта");
-        }
-      } else {
-        showToast(currentLang === "kk" ? "❌ PIN-код қате!" : "❌ Неверный PIN-код!");
-      }
-    }
-
-    async function saveForcedNewPin() {
-      const ownerName = document.getElementById("regOwnerNameInput").value.trim();
-      const newPin = document.getElementById("forceNewPinInput").value.trim();
-      if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
-        showToast(currentLang === "kk" ? "Кемінде 4 сан енгізіңіз!" : "Введите минимум 4 цифры!");
-        return;
-      }
-      if (newPin === "1234") {
-        showToast(currentLang === "kk" ? "⚠️ 1234 кодын қоюға болмайды, басқа код таңдаңыз!" : "⚠️ Код 1234 запрещён, выберите другой PIN!");
-        return;
-      }
-
-      const finalOwnerName = ownerName || (currentLang === "kk" ? "Құрылғы иесі" : "Владелец устройства");
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ownerPin: newPin,
-            ownerName: finalOwnerName,
-            isActivated: true,
-            activatedDate: getTodayDateFormatted()
-          })
-        });
-        boxState.ownerPin = newPin;
-        boxState.ownerName = finalOwnerName;
-        boxState.isActivated = true;
-        closeModal("forcePinChangeModal");
-        switchMode("owner");
-        showToast(currentLang === "kk" ? "✅ Құрылғы сәтті тіркелді!" : "✅ Устройство успешно зарегистрировано!");
-      } catch (e) {
-        showToast(currentLang === "kk" ? "❌ Сақтау қатесі (интернетті тексеріңіз)" : "❌ Ошибка сохранения (проверьте сеть)");
-      }
-    }
-
-    // ==================== SECRET FACTORY TAP ====================
+    let currentLang = localStorage.getItem("as_lang") || "kk";
+    let currentViewMode = hasCourierQrParam ? "courier" : "owner";
+    let isOwnerAuthenticated = sessionStorage.getItem("as_owner_auth_" + activeBoxId) === "true";
     let logoTapCount = 0;
     let logoTapTimer = null;
 
-    function handleSecretLogoTap() {
-      if (hasBoxParam && urlMode !== "owner") return;
-      logoTapCount++;
-      clearTimeout(logoTapTimer);
-      logoTapTimer = setTimeout(() => {
-        logoTapCount = 0;
-      }, 2200);
-
-      if (logoTapCount >= 5) {
-        logoTapCount = 0;
-        document.getElementById("factoryPinInput").value = "";
-        openModal("factoryPinModal");
-      }
+    function getLocalCachedBox(boxId) {
+      try {
+        const raw = localStorage.getItem("as_box_cache_" + boxId);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
 
-    function verifyFactoryPin() {
-      const entered = document.getElementById("factoryPinInput").value.trim();
-      if (entered === FACTORY_MASTER_PIN) {
-        closeModal("factoryPinModal");
-        openFactoryModal();
+    function saveLocalCachedBox(boxId, stateObj) {
+      try {
+        localStorage.setItem("as_box_cache_" + boxId, JSON.stringify(stateObj));
+      } catch (e) {}
+    }
+
+    const initialCache = getLocalCachedBox(activeBoxId) || {};
+    let boxState = {
+      address: initialCache.address || "",
+      wifiSsid: initialCache.wifiSsid || "",
+      wifiPass: initialCache.wifiPass || "",
+      ownerPin: initialCache.ownerPin || "",
+      isClaimed: Boolean(initialCache.isClaimed),
+      isOccupied: Boolean(initialCache.isOccupied),
+      doorClosed: initialCache.doorClosed !== false,
+      sensorDistance: initialCache.sensorDistance ?? null,
+      lastActivity: initialCache.lastActivity || "",
+      lastPhoto: initialCache.lastPhoto || "",
+      lastPhotoInfo: initialCache.lastPhotoInfo || "",
+      expectedOrders: initialCache.expectedOrders || {},
+      accessLogs: initialCache.accessLogs || {}
+    };
+
+    const I18N = {
+      kk: {
+        deviceIdLabel: "Құрылғы ID:",
+        roleCourierConnected: "Курьер қосылды!",
+        roleOwnerDefault: "Құрылғы иесі",
+        btnSettings: "Баптау",
+        courierTitle: "Сәлемдемені\nсалу",
+        deliveryAddressLabel: "ЖЕТКІЗУ МЕКЕНЖАЙЫ",
+        addressNotSet: "Мекенжай көрсетілмеген",
+        courierInputLabel: "Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:",
+        courierInputPlaceholder: "Мыс: 48291045",
+        courierUnlockBtn: "Тексеру және жәшікті ашу",
+        courierOneTimeWarn: "Бір-ақ рет ашуға рұқсат!",
+        remoteControlTitle: "Қашықтан\nбақылау",
+        doorClosed: "Есік жабық",
+        doorOpen: "Есік ашық",
+        boxEmpty: "Жәшік бос",
+        boxFull: "Сәлемдеме бар",
+        boxEmptyDesc: "Жәшік ішінде сәлемдеме жоқ, курьерге дайын",
+        boxFullDesc: "Жәшік ішінде сәлемдеме бар, алып кетуге болады",
+        ownerUnlockBtn: "Жәшікті ашу",
+        expectedOrdersTitle: "Күтілетін тапсырыстар",
+        orderCodePlaceholder: "Тапсырыс № (мыс.: 48291045)",
+        orderNotePlaceholder: "Кімдікі / Дүкен (Әділ — Kaspi)",
+        addOrderBtn: "Қосу",
+        noActiveOrders: "Белсенді тапсырыстар жоқ",
+        photoProofTitle: "Сурет-дәлел",
+        btnCaptureNow: "Түсіру",
+        photoPlaceholderText: "Есік жабылған сәтте немесе «Түсіру» батырмасын басқанда камера суреті осында жүктеледі",
+        photoStatusWaiting: "Соңғы түсірілім күтілуде...",
+        orderHistoryTitle: "Тапсырыс тарихы",
+        btnClearHistory: "Тазалау",
+        noHistoryYet: "Тарих журналы әзірге бос",
+        confirmUnlockTitle: "Жәшікті ашуды растайсыз ба?",
+        confirmUnlockDesc: "Жәшіктің электронды құлпы қашықтан ашылады.",
+        btnCancel: "Бас тарту",
+        btnConfirmOpen: "Иә, ашу",
+        registerBoxTitle: "Құрылғыны тіркеу",
+        regDeviceIdLabel: "Құрылғы ID:",
+        registerAddressLabel: "Мекенжай тіркеу:",
+        registerAddressPlaceholder: "Мыс: Абай 1а",
+        regWifiTitle: "Wi-Fi тіркеу",
+        regWifiSsidPlaceholder: "Wi-Fi атауы",
+        regWifiPassPlaceholder: "Wi-Fi құпия сөзі",
+        regProfilePassLabel: "Профильге кіру құпия сөзін бекіту:",
+        btnSave: "Сақтау",
+        ownerLoginTitle: "Құрылғы иесі — Кіру",
+        enterPassLabel: "Құпия сөзді енгізіңіз:",
+        btnEnter: "Кіру",
+        forgotPinBtn: "Құпия сөзді ұмыттыңыз ба?",
+        forgotPinTitle: "Құпия сөзді қалпына келтіру",
+        forgotPinDesc: "Құрылғы төлқұжатындағы Құрылғы ID нөмірін енгізіп, жаңа құпия сөз орнатыңыз:",
+        newPassPlaceholder: "Жаңа құпия сөз",
+        settingsModalTitle: "AS smart box — Баптау",
+        wifiGuideTitle: "Жәшікті үй Wi-Fi желісіне қосу",
+        wifiGuideStep1: "1. Телефонның Wi-Fi тізімінен AS-Box-Setup желісіне қосылыңыз.",
+        wifiGuideStep2: "2. Төмендегі батырманы басып, үй Wi-Fi атауы мен құпия сөзін енгізіңіз:",
+        btnOpenWifiPortal: "Wi-Fi баптау бетін ашу (192.168.4.1)",
+        setCourierQrSection: "Курьерге арналған QR-код",
+        btnDownloadCourierQr: "Курьер QR-кодын жүктеу",
+        setResetSection: "Жәшікті басқа адамға босату",
+        setResetDesc: "Барлық тіркеу деректерін (мекенжай, Wi-Fi, құпия сөз, тапсырыстар) толық тазалап, жаңа иесіне дайындайды.",
+        btnFactoryReset: "Тіркеу деректерін өшіріп, босату",
+        confirmResetTitle: "Жәшікті босатуды растайсыз ба?",
+        confirmResetDesc: "Барлық тіркеу деректері, мекенжай, Wi-Fi баптаулары және құпия сөз толық өшіріледі. Бұл әрекетті кері қайтару мүмкін емес!",
+        btnConfirmReset: "Иә, толық өшіру",
+        btnBackHome: "Бас бетке қайту"
+      },
+      ru: {
+        deviceIdLabel: "ID устройства:",
+        roleCourierConnected: "Курьер подключён!",
+        roleOwnerDefault: "Владелец устройства",
+        btnSettings: "Настройки",
+        courierTitle: "Вложить\nпосылку",
+        deliveryAddressLabel: "АДРЕС ДОСТАВКИ",
+        addressNotSet: "Адрес не указан",
+        courierInputLabel: "Введите номер заказа или последние 5 цифр:",
+        courierInputPlaceholder: "Напр.: 48291045",
+        courierUnlockBtn: "Проверить и открыть ящик",
+        courierOneTimeWarn: "Разрешено только однократное открытие!",
+        remoteControlTitle: "Удалённый\nконтроль",
+        doorClosed: "Дверь закрыта",
+        doorOpen: "Дверь открыта",
+        boxEmpty: "Ящик пустой",
+        boxFull: "Есть посылка",
+        boxEmptyDesc: "Внутри посылок нет, ящик готов для курьера",
+        boxFullDesc: "Внутри ящика есть посылка, можно забрать",
+        ownerUnlockBtn: "Открыть ящик",
+        expectedOrdersTitle: "Ожидаемые заказы",
+        orderCodePlaceholder: "№ заказа (напр.: 48291045)",
+        orderNotePlaceholder: "Кому / Магазин (Адиль — Kaspi)",
+        addOrderBtn: "Добавить",
+        noActiveOrders: "Нет активных заказов",
+        photoProofTitle: "Фото-факт",
+        btnCaptureNow: "Снять фото",
+        photoPlaceholderText: "Фото с камеры загрузится сюда при закрытии дверцы или нажатии «Снять фото»",
+        photoStatusWaiting: "Ожидание последнего снимка...",
+        orderHistoryTitle: "История заказов",
+        btnClearHistory: "Очистить",
+        noHistoryYet: "Журнал истории пока пуст",
+        confirmUnlockTitle: "Подтвердите открытие ящика?",
+        confirmUnlockDesc: "Электронный замок ящика будет открыт удалённо.",
+        btnCancel: "Отмена",
+        btnConfirmOpen: "Да, открыть",
+        registerBoxTitle: "Регистрация устройства",
+        regDeviceIdLabel: "ID устройства:",
+        registerAddressLabel: "Регистрация адреса:",
+        registerAddressPlaceholder: "Напр.: Абая 1а",
+        regWifiTitle: "Регистрация Wi-Fi",
+        regWifiSsidPlaceholder: "Имя Wi-Fi сети",
+        regWifiPassPlaceholder: "Пароль Wi-Fi",
+        regProfilePassLabel: "Установите пароль входа в профиль:",
+        btnSave: "Сохранить",
+        ownerLoginTitle: "Владелец устройства — Вход",
+        enterPassLabel: "Введите пароль:",
+        btnEnter: "Войти",
+        forgotPinBtn: "Забыли пароль?",
+        forgotPinTitle: "Восстановление пароля",
+        forgotPinDesc: "Введите ID устройства из паспорта ящика и установите новый пароль:",
+        newPassPlaceholder: "Новый пароль",
+        settingsModalTitle: "AS smart box — Настройки",
+        wifiGuideTitle: "Подключение ящика к домашнему Wi-Fi",
+        wifiGuideStep1: "1. Подключитесь в списке Wi-Fi телефона к сети AS-Box-Setup.",
+        wifiGuideStep2: "2. Нажмите кнопку ниже и введите имя и пароль вашего домашнего Wi-Fi:",
+        btnOpenWifiPortal: "Открыть страницу настройки Wi-Fi (192.168.4.1)",
+        setCourierQrSection: "QR-код для курьера",
+        btnDownloadCourierQr: "Скачать QR-код курьера",
+        setResetSection: "Освободить ящик для нового владельца",
+        setResetDesc: "Полностью очищает все регистрационные данные (адрес, Wi-Fi, пароль, заказы) для передачи новому владельцу.",
+        btnFactoryReset: "Удалить данные и освободить ящик",
+        confirmResetTitle: "Подтвердите освобождение ящика?",
+        confirmResetDesc: "Все регистрационные данные, адрес, настройки Wi-Fi и пароль будут полностью удалены. Это действие необратимо!",
+        btnConfirmReset: "Да, полностью очистить",
+        btnBackHome: "Вернуться на главную"
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const val = t(key);
+        if (val.includes("\n")) {
+          el.innerHTML = val.replace("\n", "<br/>");
+        } else {
+          el.textContent = val;
+        }
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        el.setAttribute("placeholder", t(key));
+      });
+      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
+      updateHeaderRoleAndId();
+      renderBoxStateToUI();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClockText").textContent = now.toTimeString().slice(0, 8);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    function setTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+        themeToggleBtn.textContent = "☀️";
+        localStorage.setItem("as_theme", "dark");
       } else {
-        showToast("❌ Өндіруші PIN-коды қате!");
+        document.documentElement.classList.remove("dark");
+        themeToggleBtn.textContent = "🌙";
+        localStorage.setItem("as_theme", "light");
+      }
+    }
+    setTheme(localStorage.getItem("as_theme") !== "light");
+    themeToggleBtn.addEventListener("click", () => {
+      setTheme(!document.documentElement.classList.contains("dark"));
+    });
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      currentLang = currentLang === "kk" ? "ru" : "kk";
+      localStorage.setItem("as_lang", currentLang);
+      applyTranslations();
+    });
+
+    async function fetchBoxFromCloud() {
+      const dot = document.getElementById("cloudStatusDot");
+      const statusTxt = document.getElementById("cloudStatusText");
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          boxState = {
+            address: data.address || "",
+            wifiSsid: data.wifiSsid || "",
+            wifiPass: data.wifiPass || "",
+            ownerPin: String(data.ownerPin || ""),
+            isClaimed: Boolean(data.isClaimed),
+            isOccupied: Boolean(data.isOccupied),
+            doorClosed: data.doorClosed !== false,
+            sensorDistance: data.sensorDistance ?? null,
+            lastActivity: data.lastActivity || "",
+            lastPhoto: data.lastPhoto || "",
+            lastPhotoInfo: data.lastPhotoInfo || "",
+            expectedOrders: data.expectedOrders || {},
+            accessLogs: data.accessLogs || {}
+          };
+          saveLocalCachedBox(activeBoxId, boxState);
+        }
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 dot-pulse shrink-0";
+        statusTxt.textContent = currentLang === "kk" ? "AS Cloud қосылған" : "AS Cloud подключен";
+        updateHeaderRoleAndId();
+        renderBoxStateToUI();
+      } catch (err) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 dot-pulse shrink-0";
+        statusTxt.textContent = currentLang === "kk" ? "Офлайн режим (Желі жоқ)" : "Офлайн режим (Нет сети)";
       }
     }
 
-    // ==================== FIREBASE SYNC ====================
-    async function loadBoxDataFromCloud() {
-      const dot = document.getElementById("cloudDot");
-      const statusText = document.getElementById("cloudStatusText");
-      const dict = i18n[currentLang];
+    async function patchBoxCloud(payload) {
+      Object.assign(boxState, payload);
+      saveLocalCachedBox(activeBoxId, boxState);
+      updateHeaderRoleAndId();
+      renderBoxStateToUI();
 
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`);
-        if (!res.ok) throw new Error("Network error");
-        const data = await res.json();
+        const res = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return res.ok;
+      } catch (e) {}
+      return false;
+    }
 
-        dot.className = "dot online";
-        statusText.textContent = dict.cloudOnline;
+    async function appendHistoryLog(actorText) {
+      const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const dateStr = new Date().toLocaleDateString("ru-RU");
+      try {
+        await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/accessLogs.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            actor: actorText,
+            time: `${dateStr} ${nowStr}`,
+            timestamp: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
 
-        if (data) {
-          boxState.address = data.address || "";
-          boxState.ownerPin = data.ownerPin || "1234";
-          boxState.ownerName = data.ownerName || "";
-          boxState.isActivated = Boolean(data.isActivated);
-          boxState.manufacturedDate = data.manufacturedDate || getTodayDateFormatted();
-          boxState.isOccupied = Boolean(data.isOccupied);
-          boxState.doorClosed = data.doorClosed !== undefined ? Boolean(data.doorClosed) : true;
-          boxState.sensorDistance = typeof data.sensorDistance === "number" ? data.sensorDistance : 42;
-          boxState.expectedOrders = data.expectedOrders || {};
-          boxState.accessLogs = data.accessLogs ? Object.values(data.accessLogs) : [];
-          boxState.lastPhoto = data.lastPhoto || "";
-          boxState.lastPhotoInfo = data.lastPhotoInfo || "";
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Жоғарғы панельдегі Құрылғы ID және Рөл/Мекенжай көрсеткішін жаңарту
+    function updateHeaderRoleAndId() {
+      const headerBoxIdRow = document.getElementById("headerBoxIdRow");
+      const headerBoxId = document.getElementById("headerBoxId");
+      const activeRoleIcon = document.getElementById("activeRoleIcon");
+      const activeRoleBadgeText = document.getElementById("activeRoleBadgeText");
+      const swipeHintArrows = document.getElementById("swipeHintArrows");
+
+      if (currentViewMode === "courier") {
+        headerBoxIdRow.classList.add("hidden");
+        activeRoleIcon.textContent = "📦";
+        activeRoleBadgeText.textContent = t("roleCourierConnected");
+        swipeHintArrows.classList.toggle("hidden", hasCourierQrParam);
+      } else {
+        headerBoxIdRow.classList.remove("hidden");
+        headerBoxId.textContent = boxState.isClaimed ? activeBoxId : "—";
+        swipeHintArrows.classList.remove("hidden");
+
+        if (boxState.isClaimed && boxState.address) {
+          activeRoleIcon.textContent = "📍";
+          activeRoleBadgeText.textContent = boxState.address;
+        } else {
+          activeRoleIcon.textContent = "👤";
+          activeRoleBadgeText.textContent = t("roleOwnerDefault");
         }
-        renderBoxState();
-      } catch (err) {
-        dot.className = "dot offline";
-        statusText.textContent = dict.cloudOffline;
-        renderBoxState();
       }
     }
 
-    function renderBoxState() {
-      const dict = i18n[currentLang];
+    function renderBoxStateToUI() {
+      const addrEl = document.getElementById("courierAddressValue");
+      addrEl.textContent = boxState.address ? boxState.address : t("addressNotSet");
 
-      document.getElementById("courierAddressText").textContent =
-        boxState.address && boxState.address.trim() !== "" ? boxState.address : dict.addressNotSet;
-
-      // Update Passport modal status
-      document.getElementById("passportMfgDate").textContent = boxState.manufacturedDate;
-      const pStatus = document.getElementById("passportStatusText");
-      if (boxState.isActivated) {
-        pStatus.textContent = currentLang === "kk" ? `Тіркелген (${boxState.ownerName || "Иесі"})` : `Зарегистрировано (${boxState.ownerName || "Владелец"})`;
-        pStatus.style.color = "#34d399";
-      } else {
-        pStatus.textContent = currentLang === "kk" ? "Тіркелмеген (Жаңа)" : "Не зарегистрировано (Новое)";
-        pStatus.style.color = "#fbbf24";
-      }
-
-      const courierOccBadge = document.getElementById("courierOccupancyBadge");
-      const ownerDoorBadge = document.getElementById("ownerDoorBadge");
-      const courierWarning = document.getElementById("courierOccupiedWarning");
-      const courierUnlockBtn = document.getElementById("courierUnlockBtn");
-
-      const banner = document.getElementById("ownerBoxStateBanner");
-      const bannerTitle = document.getElementById("ownerStateBannerTitle");
-      const bannerSub = document.getElementById("ownerStateBannerSub");
-      const bannerPill = document.getElementById("ownerStatePill");
-
+      const courierBadge = document.getElementById("courierBoxStatusBadge");
       if (boxState.isOccupied) {
-        courierOccBadge.textContent = dict.boxOccupied;
-        courierOccBadge.className = "status-badge courier-badge badge-occupied";
-
-        banner.className = "owner-box-state-banner state-occupied";
-        bannerTitle.textContent = "📦 " + dict.boxOccupied;
-        bannerSub.textContent = dict.boxOccupiedSub;
-        bannerPill.textContent = dict.boxOccupied;
-        bannerPill.className = "status-badge owner-large-badge badge-occupied";
-
-        courierWarning.classList.remove("hidden");
-        courierUnlockBtn.disabled = true;
+        courierBadge.textContent = t("boxFull");
+        courierBadge.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-amber-950/90 text-amber-400 border border-amber-700/60 shrink-0";
       } else {
-        courierOccBadge.textContent = dict.boxEmpty;
-        courierOccBadge.className = "status-badge courier-badge badge-empty";
-
-        banner.className = "owner-box-state-banner state-empty";
-        bannerTitle.textContent = "📭 " + dict.boxEmpty;
-        bannerSub.textContent = dict.boxEmptySub;
-        bannerPill.textContent = dict.boxEmpty;
-        bannerPill.className = "status-badge owner-large-badge badge-empty";
-
-        courierWarning.classList.add("hidden");
-        courierUnlockBtn.disabled = false;
+        courierBadge.textContent = t("boxEmpty");
+        courierBadge.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700/50 shrink-0";
       }
 
-      if (!boxState.doorClosed) {
-        ownerDoorBadge.textContent = dict.doorOpen;
-        ownerDoorBadge.className = "status-badge badge-open";
+      const doorBtn = document.getElementById("ownerDoorStatusBtn");
+      if (boxState.doorClosed) {
+        doorBtn.textContent = t("doorClosed");
+        doorBtn.className = "px-3 py-2 rounded-2xl text-xs font-extrabold bg-emerald-950/90 text-emerald-400 border-2 border-emerald-600/60 shadow-md shrink-0 whitespace-nowrap transition";
       } else {
-        ownerDoorBadge.textContent = dict.doorClosed;
-        ownerDoorBadge.className = "status-badge badge-closed";
+        doorBtn.textContent = t("doorOpen");
+        doorBtn.className = "px-3 py-2 rounded-2xl text-xs font-extrabold bg-amber-950/90 text-amber-400 border-2 border-amber-500/70 shadow-md shrink-0 whitespace-nowrap transition";
       }
 
-      document.getElementById("sensorDistanceVal").textContent = `${boxState.sensorDistance} см`;
-      const sensorOccEl = document.getElementById("sensorOccupancyVal");
-      sensorOccEl.textContent = boxState.isOccupied ? dict.boxOccupied : dict.boxEmpty;
-      sensorOccEl.style.color = boxState.isOccupied ? "#fbbf24" : "#34d399";
-
-      const ordersContainer = document.getElementById("ordersListContainer");
-      const activeOrderKeys = Object.keys(boxState.expectedOrders || {}).filter(
-        (k) => !boxState.expectedOrders[k]?.used
-      );
-      document.getElementById("ordersCountBadge").textContent = activeOrderKeys.length;
-
-      if (activeOrderKeys.length === 0) {
-        ordersContainer.innerHTML = `<div style="text-align:center; color: var(--text-secondary); font-size: 13px; padding: 8px 0;">${dict.noOrdersText}</div>`;
+      const innerDesc = document.getElementById("ownerInnerBoxDesc");
+      const emptyActionBtn = document.getElementById("ownerBoxEmptyActionBtn");
+      if (boxState.isOccupied) {
+        innerDesc.textContent = t("boxFullDesc");
+        emptyActionBtn.textContent = t("boxFull");
+        emptyActionBtn.className = "px-4 py-3 rounded-2xl text-sm font-extrabold bg-amber-900/80 hover:bg-amber-800 text-amber-200 border-2 border-amber-500/70 shadow-md active:scale-95 transition shrink-0";
       } else {
-        ordersContainer.innerHTML = activeOrderKeys.map((key) => {
-          const item = boxState.expectedOrders[key];
-          const code = item.orderNumber || key;
-          const note = item.note || "";
-          return `
-            <div class="order-item">
-              <div>
-                <div class="order-code">#${escapeHtml(code)}</div>
-                ${note ? `<div class="order-note">${escapeHtml(note)}</div>` : ""}
-              </div>
-              <button class="del-btn" onclick="deleteExpectedOrder('${escapeHtml(key)}')">✕</button>
+        innerDesc.textContent = t("boxEmptyDesc");
+        emptyActionBtn.textContent = t("boxEmpty");
+        emptyActionBtn.className = "px-4 py-3 rounded-2xl text-sm font-extrabold bg-emerald-900/80 hover:bg-emerald-800 text-emerald-300 border-2 border-emerald-500/60 shadow-md active:scale-95 transition shrink-0";
+      }
+
+      const ordersListEl = document.getElementById("ordersListContainer");
+      const entries = Object.entries(boxState.expectedOrders || {}).filter(([, item]) => item && !item.used);
+      document.getElementById("ordersCountBadge").textContent = String(entries.length);
+
+      if (entries.length === 0) {
+        ordersListEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-3">${t("noActiveOrders")}</div>`;
+      } else {
+        ordersListEl.innerHTML = entries.map(([key, item]) => `
+          <div class="bg-[#0d1320] border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-white tracking-wide">${escapeHtml(item.orderNumber || "")}</div>
+              ${item.note ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(item.note)}</div>` : ""}
             </div>
-          `;
-        }).join("");
+            <button type="button" onclick="deleteExpectedOrder('${key}')" class="w-8 h-8 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-400 text-xs font-bold shrink-0">✕</button>
+          </div>
+        `).join("");
       }
 
-      const photoContainer = document.getElementById("lastPhotoContainer");
-      const photoTimeEl = document.getElementById("lastPhotoTime");
+      const photoImg = document.getElementById("proofPhotoImg");
+      const photoPlaceholder = document.getElementById("proofPhotoPlaceholder");
+      const photoCaption = document.getElementById("proofPhotoCaption");
       if (boxState.lastPhoto && boxState.lastPhoto.startsWith("data:image")) {
-        photoContainer.innerHTML = `<img src="${boxState.lastPhoto}" alt="Box photo">`;
-        photoTimeEl.textContent = boxState.lastPhotoInfo ? `📸 ${boxState.lastPhotoInfo}` : "";
+        photoImg.src = boxState.lastPhoto;
+        photoImg.classList.remove("hidden");
+        photoPlaceholder.classList.add("hidden");
+        photoCaption.textContent = boxState.lastPhotoInfo || (currentLang === "kk" ? "Камерадан түсірілген дәлел сурет" : "Фото-факт с камеры");
       } else {
-        photoContainer.innerHTML = `<span>${dict.noPhotoText}</span>`;
-        photoTimeEl.textContent = "";
+        photoImg.classList.add("hidden");
+        photoPlaceholder.classList.remove("hidden");
+        photoCaption.textContent = t("photoStatusWaiting");
       }
 
-      const historyContainer = document.getElementById("historyListContainer");
-      const recent = (boxState.accessLogs || []).slice(-5).reverse();
-      if (recent.length === 0) {
-        historyContainer.innerHTML = `<div style="font-size: 13px; color: var(--text-secondary); padding: 6px 0;">—</div>`;
+      const historyEl = document.getElementById("orderHistoryContainer");
+      const logItems = Object.values(boxState.accessLogs || {}).filter(Boolean).reverse();
+      if (logItems.length === 0) {
+        historyEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-3">${t("noHistoryYet")}</div>`;
       } else {
-        historyContainer.innerHTML = recent.map((h) => `
-          <div class="history-row">
-            <span style="font-weight: 700;">${escapeHtml(h.actor || "Ашылды")}</span>
-            <span style="color: var(--text-secondary); font-size: 12px;">${escapeHtml(h.time || "")}</span>
+        historyEl.innerHTML = logItems.slice(0, 25).map(log => `
+          <div class="bg-[#0d1320] border border-slate-800/90 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-200 truncate">${escapeHtml(log.actor || "")}</span>
+            <span class="font-mono text-[11px] text-slate-400 shrink-0">${escapeHtml(log.time || "")}</span>
           </div>
         `).join("");
       }
     }
 
-    // ==================== COURIER & OWNER ACTIONS ====================
-    async function handleCourierUnlock() {
-      if (boxState.isOccupied) {
-        showToast(currentLang === "kk"
-          ? "⚠️ Жәшік бос емес! Алдыңғы сәлемдеме алынбаған."
-          : "⚠️ Ящик занят! Предыдущая посылка не забрана.");
+    const courierView = document.getElementById("courierView");
+    const ownerView = document.getElementById("ownerView");
+    const topSettingsBtn = document.getElementById("topSettingsBtn");
+
+    function updateViewModeUI() {
+      if (currentViewMode === "courier") {
+        courierView.classList.remove("hidden");
+        ownerView.classList.add("hidden");
+        topSettingsBtn.classList.add("hidden");
+      } else {
+        courierView.classList.add("hidden");
+        ownerView.classList.remove("hidden");
+        topSettingsBtn.classList.remove("hidden");
+      }
+      updateHeaderRoleAndId();
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (hasCourierQrParam) return;
+      if (e.changedTouches.length !== 1) return;
+      const anyModalOpen = !document.getElementById("ownerRegisterModal").classList.contains("hidden") ||
+        !document.getElementById("ownerLoginModal").classList.contains("hidden") ||
+        !document.getElementById("forgotPinModal").classList.contains("hidden") ||
+        !document.getElementById("ownerSettingsModal").classList.contains("hidden") ||
+        !document.getElementById("confirmUnlockModal").classList.contains("hidden") ||
+        !document.getElementById("confirmResetModal").classList.contains("hidden") ||
+        !document.getElementById("factoryAuthModal").classList.contains("hidden") ||
+        !document.getElementById("factoryModal").classList.contains("hidden") ||
+        !document.getElementById("passportModal").classList.contains("hidden");
+      if (anyModalOpen) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (dx < 0 && currentViewMode === "courier") {
+          currentViewMode = "owner";
+          updateViewModeUI();
+          promptOwnerGateIfNeeded();
+        } else if (dx > 0 && currentViewMode === "owner") {
+          currentViewMode = "courier";
+          updateViewModeUI();
+        }
+      }
+    }, { passive: true });
+
+    const ownerRegisterModal = document.getElementById("ownerRegisterModal");
+    const ownerLoginModal = document.getElementById("ownerLoginModal");
+    const forgotPinModal = document.getElementById("forgotPinModal");
+
+    function openOwnerRegisterModal() {
+      document.getElementById("regBoxIdInput").value = "";
+      document.getElementById("regAddressInput").value = "";
+      document.getElementById("regWifiSsidInput").value = "";
+      document.getElementById("regWifiPassInput").value = "";
+      document.getElementById("regProfilePinInput").value = "";
+      ownerRegisterModal.classList.remove("hidden");
+    }
+
+    function openOwnerLoginModal() {
+      document.getElementById("ownerLoginPinInput").value = "";
+      ownerLoginModal.classList.remove("hidden");
+    }
+
+    function promptOwnerGateIfNeeded() {
+      if (isOwnerAuthenticated) return true;
+      if (!boxState.isClaimed) {
+        openOwnerRegisterModal();
+      } else {
+        openOwnerLoginModal();
+      }
+      return false;
+    }
+
+    ownerView.addEventListener("click", (e) => {
+      if (!isOwnerAuthenticated) {
+        e.preventDefault();
+        e.stopPropagation();
+        promptOwnerGateIfNeeded();
+      }
+    }, true);
+
+    ownerView.addEventListener("focusin", (e) => {
+      if (!isOwnerAuthenticated) {
+        e.target.blur();
+        promptOwnerGateIfNeeded();
+      }
+    }, true);
+
+    document.getElementById("closeRegisterModalBtn").addEventListener("click", () => {
+      ownerRegisterModal.classList.add("hidden");
+    });
+
+    document.getElementById("closeLoginModalBtn").addEventListener("click", () => {
+      ownerLoginModal.classList.add("hidden");
+    });
+
+    // Тіркелуді сақтау
+    document.getElementById("submitRegisterBtn").addEventListener("click", async () => {
+      const enteredBoxId = document.getElementById("regBoxIdInput").value.trim();
+      const enteredAddress = document.getElementById("regAddressInput").value.trim();
+      const enteredWifiSsid = document.getElementById("regWifiSsidInput").value.trim();
+      const enteredWifiPass = document.getElementById("regWifiPassInput").value.trim();
+      const enteredPin = document.getElementById("regProfilePinInput").value.trim();
+
+      if (!enteredBoxId) {
+        showToast(currentLang === "kk" ? "Құрылғы ID жазыңыз!" : "Введите ID устройства!");
+        return;
+      }
+      if (!enteredAddress) {
+        showToast(currentLang === "kk" ? "Мекенжайды жазыңыз!" : "Введите адрес!");
+        return;
+      }
+      if (enteredPin.length < 4) {
+        showToast(currentLang === "kk" ? "Құпия сөз кемінде 4 таңба болуы керек!" : "Пароль должен быть не менее 4 символов!");
         return;
       }
 
-      const inputCode = document.getElementById("courierCodeInput").value.trim().replace(/\s+/g, "").toUpperCase();
-      if (inputCode.length < 4) {
+      try {
+        const checkRes = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(enteredBoxId)}.json?t=${Date.now()}`);
+        if (checkRes.ok) {
+          const existingData = await checkRes.json();
+          if (existingData && existingData.isClaimed) {
+            showToast(currentLang === "kk"
+              ? "❌ Бұл құрылғы ID басқа иесіне тіркелген! Алдымен босату керек."
+              : "❌ Этот ID устройства уже зарегистрирован! Сначала освободите ящик.");
+            return;
+          }
+        }
+      } catch (e) {}
+
+      activeBoxId = enteredBoxId;
+      localStorage.setItem("as_active_box", activeBoxId);
+
+      await patchBoxCloud({
+        address: enteredAddress,
+        wifiSsid: enteredWifiSsid,
+        wifiPass: enteredWifiPass,
+        ownerPin: enteredPin,
+        isClaimed: true
+      });
+
+      isOwnerAuthenticated = true;
+      sessionStorage.setItem("as_owner_auth_" + activeBoxId, "true");
+      ownerRegisterModal.classList.add("hidden");
+      updateHeaderRoleAndId();
+      renderBoxStateToUI();
+      showToast(currentLang === "kk" ? "✅ Құрылғы сәтті тіркелді!" : "✅ Устройство успешно зарегистрировано!");
+    });
+
+    // Тіркелгеннен кейінгі кіру
+    document.getElementById("submitOwnerLoginBtn").addEventListener("click", () => {
+      const pinVal = document.getElementById("ownerLoginPinInput").value.trim();
+
+      if (pinVal === FACTORY_SECRET_PIN) {
+        ownerLoginModal.classList.add("hidden");
+        openFactoryModal();
+        return;
+      }
+
+      const expectedPin = boxState.ownerPin || "1234";
+      if (pinVal !== expectedPin) {
+        showToast(currentLang === "kk" ? "❌ Құпия сөз қате!" : "❌ Неверный пароль!");
+        return;
+      }
+
+      isOwnerAuthenticated = true;
+      sessionStorage.setItem("as_owner_auth_" + activeBoxId, "true");
+      ownerLoginModal.classList.add("hidden");
+      updateHeaderRoleAndId();
+      renderBoxStateToUI();
+      showToast(currentLang === "kk" ? "✅ Қош келдіңіз!" : "✅ Добро пожаловать!");
+    });
+
+    // Құпия сөзді ұмыттыңыз ба? -> Құрылғы ID арқылы қалпына келтіру
+    document.getElementById("openForgotPinModalBtn").addEventListener("click", () => {
+      ownerLoginModal.classList.add("hidden");
+      document.getElementById("recoverBoxIdInput").value = "";
+      document.getElementById("recoverNewPinInput").value = "";
+      forgotPinModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closeForgotPinModalBtn").addEventListener("click", () => {
+      forgotPinModal.classList.add("hidden");
+    });
+
+    document.getElementById("submitRecoverPinBtn").addEventListener("click", async () => {
+      const checkId = document.getElementById("recoverBoxIdInput").value.trim();
+      const newPin = document.getElementById("recoverNewPinInput").value.trim();
+
+      if (!checkId || checkId !== activeBoxId) {
+        showToast(currentLang === "kk" ? "❌ Құрылғы ID сәйкес келмеді!" : "❌ ID устройства не совпадает!");
+        return;
+      }
+      if (newPin.length < 4) {
+        showToast(currentLang === "kk" ? "Жаңа құпия сөз кемінде 4 таңба болуы керек!" : "Новый пароль должен быть не менее 4 символов!");
+        return;
+      }
+
+      await patchBoxCloud({ ownerPin: newPin });
+      isOwnerAuthenticated = true;
+      sessionStorage.setItem("as_owner_auth_" + activeBoxId, "true");
+      forgotPinModal.classList.add("hidden");
+      updateHeaderRoleAndId();
+      showToast(currentLang === "kk" ? "✅ Жаңа құпия сөз сақталды және профиль ашылды!" : "✅ Новый пароль сохранён, вход выполнен!");
+    });
+
+    // Курьер: тапсырысты тексеру және ашу
+    document.getElementById("courierUnlockBtn").addEventListener("click", async () => {
+      const rawCode = document.getElementById("courierOrderInput").value.trim().toUpperCase();
+      if (!rawCode) {
         showToast(currentLang === "kk" ? "Тапсырыс нөмірін енгізіңіз!" : "Введите номер заказа!");
         return;
       }
 
-      const orderKeys = Object.keys(boxState.expectedOrders || {});
-      let matchedKey = null;
+      const entries = Object.entries(boxState.expectedOrders || {});
+      const matched = entries.find(([, item]) => {
+        if (!item || item.used) return false;
+        const stored = String(item.orderNumber || "").trim().toUpperCase();
+        return stored === rawCode || (rawCode.length >= 5 && stored.endsWith(rawCode));
+      });
 
-      for (const key of orderKeys) {
-        const orderObj = boxState.expectedOrders[key];
-        if (!orderObj || orderObj.used) continue;
-        const fullCode = String(orderObj.orderNumber || key).replace(/\s+/g, "").toUpperCase();
-        if (fullCode === inputCode || (inputCode.length >= 5 && fullCode.endsWith(inputCode))) {
-          matchedKey = key;
-          break;
-        }
-      }
-
-      if (!matchedKey) {
-        showToast(currentLang === "kk"
-          ? "❌ Мұндай тапсырыс нөмірі табылмады!"
-          : "❌ Такой номер заказа не найден!");
+      if (!matched) {
+        showToast(currentLang === "kk" ? "❌ Мұндай белсенді тапсырыс табылмады!" : "❌ Активный заказ не найден!");
         return;
       }
 
-      await sendUnlockCommand(
-        currentLang === "kk" ? `Курьер (#${inputCode})` : `Курьер (#${inputCode})`,
-        matchedKey
-      );
-      document.getElementById("courierCodeInput").value = "";
-    }
+      const [orderKey, orderObj] = matched;
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/expectedOrders/${orderKey}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ used: true })
+      });
 
-    function openUnlockConfirmModal() {
-      openModal("unlockConfirmModal");
-    }
+      const logLabel = `📦 Курьер салды: №${orderObj.orderNumber}${orderObj.note ? ` (${orderObj.note})` : ""}`;
+      await appendHistoryLog(logLabel);
 
-    async function confirmOwnerUnlock() {
-      closeModal("unlockConfirmModal");
-      await sendUnlockCommand(
-        currentLang === "kk" ? "Иесі (Қосымша арқылы)" : "Владелец (Через приложение)",
-        null
-      );
-    }
+      await patchBoxCloud({
+        openCommand: true,
+        isOccupied: true,
+        lastActivity: `Курьер ашты (${orderObj.orderNumber})`
+      });
 
-    async function sendUnlockCommand(actorLabel, orderKeyToConsume) {
-      const nowStr = new Date().toTimeString().slice(0, 5);
+      document.getElementById("courierOrderInput").value = "";
+      showToast(currentLang === "kk" ? "🔓 Тапсырыс расталды! Жәшік ашылды." : "🔓 Заказ подтверждён! Ящик открыт.");
+      fetchBoxFromCloud();
+    });
 
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            openCommand: true,
-            lastActivity: actorLabel
-          })
-        });
+    // Иесі: жәшікті ашу (растау арқылы)
+    const confirmUnlockModal = document.getElementById("confirmUnlockModal");
+    document.getElementById("ownerUnlockBtn").addEventListener("click", () => {
+      confirmUnlockModal.classList.remove("hidden");
+    });
 
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/accessLogs.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            actor: actorLabel,
-            time: nowStr,
-            timestamp: { ".sv": "timestamp" }
-          })
-        });
+    document.getElementById("cancelUnlockBtn").addEventListener("click", () => {
+      confirmUnlockModal.classList.add("hidden");
+    });
 
-        if (orderKeyToConsume) {
-          await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${orderKeyToConsume}.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ used: true })
-          });
-        }
+    document.getElementById("confirmUnlockProceedBtn").addEventListener("click", async () => {
+      confirmUnlockModal.classList.add("hidden");
+      await appendHistoryLog("🔓 Иесі жәшікті қашықтан ашты");
+      await patchBoxCloud({
+        openCommand: true,
+        lastActivity: "Иесі қашықтан ашты"
+      });
+      showToast(currentLang === "kk" ? "🔓 Жәшікті ашу бұйрығы жіберілді!" : "🔓 Команда открытия отправлена!");
+      fetchBoxFromCloud();
+    });
 
-        showToast(currentLang === "kk" ? "🔓 Құлып ашылды!" : "🔓 Замок открыт!");
-        loadBoxDataFromCloud();
-      } catch (e) {
-        showToast("❌ Байланыс қатесі!");
-      }
-    }
+    document.getElementById("ownerBoxEmptyActionBtn").addEventListener("click", async () => {
+      const nextState = !boxState.isOccupied;
+      await patchBoxCloud({
+        isOccupied: nextState,
+        lastActivity: nextState ? "Иесі: сәлемдеме бар деп белгіледі" : "Иесі: жәшік бос деп белгіледі"
+      });
+    });
 
-    async function addExpectedOrder() {
-      const orderNumber = document.getElementById("newOrderCode").value.trim().replace(/\s+/g, "").toUpperCase();
-      const note = document.getElementById("newOrderNote").value.trim();
-
-      if (!orderNumber) {
+    document.getElementById("addOrderBtn").addEventListener("click", async () => {
+      const code = document.getElementById("newOrderCodeInput").value.trim().toUpperCase();
+      const note = document.getElementById("newOrderNoteInput").value.trim();
+      if (!code) {
         showToast(currentLang === "kk" ? "Тапсырыс нөмірін жазыңыз!" : "Введите номер заказа!");
         return;
       }
 
-      const key = "ord_" + Date.now();
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${key}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderNumber, note, used: false, createdAt: Date.now() })
-        });
-        document.getElementById("newOrderCode").value = "";
-        document.getElementById("newOrderNote").value = "";
-        showToast(currentLang === "kk" ? "✅ Тапсырыс қосылды" : "✅ Заказ добавлен");
-        loadBoxDataFromCloud();
-      } catch (e) {
-        showToast("❌ Қате орын алды");
-      }
-    }
-
-    async function deleteExpectedOrder(key) {
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}/expectedOrders/${key}.json`, {
-          method: "DELETE"
-        });
-        loadBoxDataFromCloud();
-      } catch (e) {
-        showToast("❌ Өшіру сәтсіз");
-      }
-    }
-
-    async function requestCameraSnapshot() {
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ capturePhotoCmd: true })
-        });
-        showToast(currentLang === "kk"
-          ? "📸 Камераға сұраныс жіберілді (3-5 сек)..."
-          : "📸 Запрос на фото отправлен (3-5 сек)...");
-      } catch (e) {
-        showToast("❌ Желі қатесі");
-      }
-    }
-
-    // ==================== SETTINGS & METAL PASSPORT GENERATOR ====================
-    function openOwnerSettings() {
-      document.getElementById("settingsAddressInput").value = boxState.address || "";
-      document.getElementById("settingsQrBoxId").textContent = currentBoxId;
-      document.getElementById("settingsPassportId").textContent = currentBoxId;
-      document.getElementById("settingsPassportOwner").textContent = boxState.ownerName || "—";
-      document.getElementById("settingsPassportMfg").textContent = boxState.manufacturedDate;
-
-      renderQrCode("courierQrContainer", `${getBaseAppUrl()}/?box=${currentBoxId}`, "#0f172a");
-      renderQrCode("hiddenOwnerPassportQr", `${getBaseAppUrl()}/?box=${currentBoxId}&mode=owner`, "#0f172a");
-      openModal("settingsModal");
-    }
-
-    // Екі жақты Металл Төлқұжат (85x54 мм пропорциясы, 1020x1320 px жоғары сапалы PNG)
-    function downloadMetalPassportCard(boxId, sourceContext) {
-      const baseUrl = getBaseAppUrl();
-      const ownerUrl = `${baseUrl}/?box=${boxId}&mode=owner`;
-
-      const tempDiv = document.createElement("div");
-      new QRCode(tempDiv, {
-        text: ownerUrl,
-        width: 260,
-        height: 260,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/expectedOrders.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: code, note, used: false, createdAt: Date.now() })
       });
+
+      document.getElementById("newOrderCodeInput").value = "";
+      document.getElementById("newOrderNoteInput").value = "";
+      showToast(currentLang === "kk" ? "✅ Тапсырыс қосылды!" : "✅ Заказ добавлен!");
+      fetchBoxFromCloud();
+    });
+
+    window.deleteExpectedOrder = async function(orderKey) {
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/expectedOrders/${orderKey}.json`, {
+        method: "DELETE"
+      });
+      fetchBoxFromCloud();
+    };
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/accessLogs.json`, {
+        method: "DELETE"
+      });
+      boxState.accessLogs = {};
+      saveLocalCachedBox(activeBoxId, boxState);
+      renderBoxStateToUI();
+      showToast(currentLang === "kk" ? "Тарих журналы тазаланды" : "Журнал истории очищен");
+    });
+
+    document.getElementById("requestCapturePhotoBtn").addEventListener("click", async () => {
+      await patchBoxCloud({ capturePhotoCmd: true });
+      showToast(currentLang === "kk" ? "📷 Камераға түсіру сұранысы жіберілді..." : "📷 Запрос на снимок отправлен...");
+    });
+
+    // ⚙️ Иесінің Баптау терезесі
+    const ownerSettingsModal = document.getElementById("ownerSettingsModal");
+    topSettingsBtn.addEventListener("click", () => {
+      if (!promptOwnerGateIfNeeded()) return;
+
+      const qrContainer = document.getElementById("courierQrBox");
+      qrContainer.innerHTML = "";
+      const courierUrl = `${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(activeBoxId)}`;
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrContainer, { text: courierUrl, width: 150, height: 150, colorDark: "#0f172a", colorLight: "#ffffff" });
+      }
+
+      ownerSettingsModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closeSettingsModalBtn").addEventListener("click", () => {
+      ownerSettingsModal.classList.add("hidden");
+    });
+
+    document.getElementById("downloadCourierQrBtn").addEventListener("click", () => {
+      const canvas = document.querySelector("#courierQrBox canvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = `courier_qr_${activeBoxId}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Жәшікті басқа адамға босату — растау терезесі арқылы
+    const confirmResetModal = document.getElementById("confirmResetModal");
+    document.getElementById("openConfirmResetModalBtn").addEventListener("click", () => {
+      confirmResetModal.classList.remove("hidden");
+    });
+
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      confirmResetModal.classList.add("hidden");
+    });
+
+    document.getElementById("confirmResetProceedBtn").addEventListener("click", async () => {
+      confirmResetModal.classList.add("hidden");
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          address: "",
+          wifiSsid: "",
+          wifiPass: "",
+          ownerPin: "",
+          isClaimed: false,
+          isOccupied: false,
+          doorClosed: true,
+          openCommand: false,
+          capturePhotoCmd: false,
+          lastPhoto: "",
+          expectedOrders: {},
+          accessLogs: {}
+        })
+      });
+
+      sessionStorage.removeItem("as_owner_auth_" + activeBoxId);
+      localStorage.removeItem("as_box_cache_" + activeBoxId);
+      isOwnerAuthenticated = false;
+      boxState = {
+        address: "",
+        wifiSsid: "",
+        wifiPass: "",
+        ownerPin: "",
+        isClaimed: false,
+        isOccupied: false,
+        doorClosed: true,
+        sensorDistance: null,
+        lastActivity: "",
+        lastPhoto: "",
+        lastPhotoInfo: "",
+        expectedOrders: {},
+        accessLogs: {}
+      };
+      ownerSettingsModal.classList.add("hidden");
+      updateHeaderRoleAndId();
+      renderBoxStateToUI();
+      showToast(currentLang === "kk" ? "✅ Барлық тіркеу деректері өшірілді, жәшік босатылды!" : "✅ Все данные удалены, ящик освобождён!");
+    });
+
+    // Бас бетке қайту батырмасы (Иесінің басты бетіне оралады)
+    document.getElementById("backToHomeFromSettingsBtn").addEventListener("click", () => {
+      ownerSettingsModal.classList.add("hidden");
+      currentViewMode = "owner";
+      updateViewModeUI();
+    });
+
+    // ӨНДІРУШІ ЖӘНЕ ОТК ПУЛЬТІ (AS 5 рет басу -> Құпия сөз сұрау)
+    const factoryAuthModal = document.getElementById("factoryAuthModal");
+    const factoryModal = document.getElementById("factoryModal");
+    let factoryQueueIndex = parseInt(localStorage.getItem("as_factory_queue") || "1", 10);
+
+    document.getElementById("logoSecretBtn").addEventListener("click", () => {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2500);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        document.getElementById("factoryAuthPinInput").value = "";
+        factoryAuthModal.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("closeFactoryAuthBtn").addEventListener("click", () => {
+      factoryAuthModal.classList.add("hidden");
+    });
+
+    document.getElementById("submitFactoryAuthBtn").addEventListener("click", () => {
+      const enteredFactoryPin = document.getElementById("factoryAuthPinInput").value.trim();
+      if (enteredFactoryPin !== FACTORY_SECRET_PIN) {
+        showToast("❌ Өндіруші құпия сөзі қате!");
+        return;
+      }
+      factoryAuthModal.classList.add("hidden");
+      openFactoryModal();
+    });
+
+    function renderFactoryCourierQr(boxId) {
+      const domain = (document.getElementById("factoryDomainInput").value || "https://as-smart-box.vercel.app").trim().replace(/\/+$/, "");
+      const qrBox = document.getElementById("factoryCourierQrBox");
+      qrBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+          text: `${domain}/?box=${encodeURIComponent(boxId)}`,
+          width: 170,
+          height: 170,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff"
+        });
+      }
+    }
+
+    function openFactoryModal() {
+      document.getElementById("factoryBoxIdInput").value = activeBoxId;
+      updateFactoryInfoPreview(activeBoxId);
+      renderFactoryCourierQr(activeBoxId);
+      factoryModal.classList.remove("hidden");
+    }
+
+    function updateFactoryInfoPreview(boxId) {
+      document.getElementById("factoryPassportCaption").textContent = `AS smart box • Серия №: ${boxId}`;
+      document.getElementById("factoryQueueLabel").textContent = `Кезек: #${String(factoryQueueIndex).padStart(3, "0")}`;
+    }
+
+    document.getElementById("factoryDomainInput").addEventListener("input", () => {
+      renderFactoryCourierQr(document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId);
+    });
+
+    document.getElementById("factoryApplyBoxBtn").addEventListener("click", () => {
+      const newId = document.getElementById("factoryBoxIdInput").value.trim() || "box_001";
+      activeBoxId = newId;
+      localStorage.setItem("as_active_box", activeBoxId);
+      isOwnerAuthenticated = false;
+      updateFactoryInfoPreview(activeBoxId);
+      renderFactoryCourierQr(activeBoxId);
+      fetchBoxFromCloud();
+      showToast(`✅ Белсенді жәшік: ${activeBoxId}`);
+    });
+
+    document.getElementById("factoryNextBoxBtn").addEventListener("click", () => {
+      factoryQueueIndex++;
+      localStorage.setItem("as_factory_queue", String(factoryQueueIndex));
+      const nextId = `box_${String(factoryQueueIndex).padStart(3, "0")}`;
+      document.getElementById("factoryBoxIdInput").value = nextId;
+      activeBoxId = nextId;
+      localStorage.setItem("as_active_box", activeBoxId);
+      isOwnerAuthenticated = false;
+      updateFactoryInfoPreview(activeBoxId);
+      renderFactoryCourierQr(activeBoxId);
+      fetchBoxFromCloud();
+    });
+
+    document.getElementById("downloadFactoryCourierQrBtn").addEventListener("click", () => {
+      const canvas = document.querySelector("#factoryCourierQrBox canvas");
+      if (!canvas) return;
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
+      const link = document.createElement("a");
+      link.download = `AS_Courier_QR_${boxId}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("factoryTestLockBtn").addEventListener("click", async () => {
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(boxId)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ openCommand: true, lastActivity: "ОТК: Құлып тексерілді" })
+      });
+      showToast(`🔓 ОТК Тест: ${boxId} құлпына ашу сигналы жіберілді!`);
+    });
+
+    document.getElementById("factoryTestCamBtn").addEventListener("click", async () => {
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(boxId)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ capturePhotoCmd: true, lastActivity: "ОТК: Камера тексерілді" })
+      });
+      showToast(`📸 ОТК Тест: ${boxId} камерасына түсіру пәрмені жіберілді!`);
+    });
+
+    document.getElementById("factoryResetBoxBtn").addEventListener("click", async () => {
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
+      await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(boxId)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          address: "",
+          wifiSsid: "",
+          wifiPass: "",
+          ownerPin: "",
+          isClaimed: false,
+          isOccupied: false,
+          doorClosed: true,
+          openCommand: false,
+          capturePhotoCmd: false,
+          lastPhoto: "",
+          expectedOrders: {},
+          accessLogs: {}
+        })
+      });
+      localStorage.removeItem("as_box_cache_" + boxId);
+      sessionStorage.removeItem("as_owner_auth_" + boxId);
+      isOwnerAuthenticated = false;
+      fetchBoxFromCloud();
+      showToast(`🧹 ${boxId} зауыттық күйге толық тазаланды!`);
+    });
+
+    document.getElementById("closeFactoryModalBtn").addEventListener("click", () => {
+      factoryModal.classList.add("hidden");
+    });
+
+    // ҚАРАПАЙЫМ ҚАҒАЗҒА БАСЫП ШЫҒАРУҒА АРНАЛҒАН 2 БЕТТІК ТӨЛҚҰЖАТ (PNG)
+    const passportModal = document.getElementById("passportModal");
+
+    document.getElementById("openPassportPreviewBtn").addEventListener("click", () => {
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
+      generatePrintablePassportPng(boxId);
+      document.getElementById("passportModalHeader").textContent = `🪪 Төлқұжат (${boxId})`;
+      passportModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closePassportModalBtn").addEventListener("click", () => passportModal.classList.add("hidden"));
+    document.getElementById("closePassportBottomBtn").addEventListener("click", () => passportModal.classList.add("hidden"));
+
+    function generatePrintablePassportPng(boxId) {
+      const appUrl = (document.getElementById("factoryDomainInput").value || "https://as-smart-box.vercel.app").trim();
+      const tempDiv = document.createElement("div");
+      if (typeof QRCode !== "undefined") {
+        new QRCode(tempDiv, {
+          text: appUrl,
+          width: 240,
+          height: 240,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff"
+        });
+      }
 
       setTimeout(() => {
         const qrCanvas = tempDiv.querySelector("canvas");
-        if (!qrCanvas) return;
-
         const canvas = document.createElement("canvas");
-        canvas.width = 1020;
-        canvas.height = 1320;
+        canvas.width = 900;
+        canvas.height = 1240;
         const ctx = canvas.getContext("2d");
 
-        // Фон
-        ctx.fillStyle = "#0b1120";
+        // Қағазға басуға ыңғайлы ақ-сұр таза фон
+        ctx.fillStyle = "#f1f5f9";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Helper: дөңгелектелген тіктөртбұрыш
-        function drawRoundRect(x, y, w, h, r) {
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.arcTo(x + w, y, x + w, y + h, r);
-          ctx.arcTo(x + w, y + h, x, y + h, r);
-          ctx.arcTo(x, y + h, x, y, r);
-          ctx.arcTo(x, y, x + w, y, r);
-          ctx.closePath();
-        }
+        // 1-БЕТ: ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ
+        ctx.fillStyle = "#475569";
+        ctx.font = "800 18px Inter, sans-serif";
+        ctx.fillText("1-БЕТ • ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ (БАСПАҒА АРНАЛҒАН)", 45, 44);
 
-        // ===== 1-БЕТ: АЛДЫҢҒЫ БЕТІ (QR ТІРКЕУ КІЛТІ) =====
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "bold 22px sans-serif";
-        ctx.fillText("1-БЕТ: МЕТАЛЛ ПЛАСТИНКАНЫҢ АЛДЫҢҒЫ БЕТІ (ГРАВИРОВКА)", 60, 52);
+        roundRect(ctx, 40, 60, 820, 530, 22, "#ffffff", "#94a3b8");
 
-        const frontGrad = ctx.createLinearGradient(60, 70, 960, 610);
-        frontGrad.addColorStop(0, "#1e293b");
-        frontGrad.addColorStop(1, "#0f172a");
-        drawRoundRect(60, 70, 900, 540, 32);
-        ctx.fillStyle = frontGrad;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#475569";
-        ctx.stroke();
-
-        // AS логотипі
-        drawRoundRect(110, 115, 76, 76, 18);
-        ctx.fillStyle = "#2563eb";
-        ctx.fill();
+        roundRect(ctx, 72, 92, 68, 68, 16, "#1d4ed8", null);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 32px sans-serif";
-        ctx.fillText("AS", 126, 165);
+        ctx.font = "800 28px Inter, sans-serif";
+        ctx.fillText("AS", 86, 136);
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 34px sans-serif";
-        ctx.fillText("AS SMART BOX", 205, 152);
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText("ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ / ПАСПОРТ УСТРОЙСТВА", 205, 184);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 28px Inter, sans-serif";
+        ctx.fillText("ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ", 160, 122);
 
-        // Сол жақ мәтіндер
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "22px sans-serif";
-        ctx.fillText("Құрылғыны өз атыңызға тіркеу және", 110, 265);
-        ctx.fillText("қосымшаны орнату үшін оң жақтағы", 110, 298);
-        ctx.fillText("QR-кодты телефонмен сканерлеңіз.", 110, 331);
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.fillText("ПАСПОРТ УСТРОЙСТВА", 160, 148);
 
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText("⚠️ ҚҰПИЯ САҚТАҢЫЗ!", 110, 415);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "19px sans-serif";
-        ctx.fillText("Бөгде адамдарға және курьерге", 110, 446);
-        ctx.fillText("бұл пластинканы көрсетпеңіз.", 110, 474);
-
-        ctx.fillStyle = "#64748b";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText(`ID: ${boxId}`, 110, 555);
-
-        // Оң жақ QR блок
-        drawRoundRect(620, 195, 290, 290, 24);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.drawImage(qrCanvas, 635, 210, 260, 260);
-
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "bold 17px sans-serif";
-        ctx.fillText("ИЕСІНІҢ ЖЕКЕ QR-КІЛТІ", 652, 518);
-
-        // ===== 2-БЕТ: АРТҚЫ БЕТІ (ТЕХНИКАЛЫҚ ДЕРЕКТЕР) =====
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "bold 22px sans-serif";
-        ctx.fillText("2-БЕТ: МЕТАЛЛ ПЛАСТИНКАНЫҢ АРТҚЫ БЕТІ (ТЕХНИКАЛЫҚ ДЕРЕКТЕР)", 60, 678);
-
-        const backGrad = ctx.createLinearGradient(60, 696, 960, 1236);
-        backGrad.addColorStop(0, "#1e293b");
-        backGrad.addColorStop(1, "#0f172a");
-        drawRoundRect(60, 696, 900, 540, 32);
-        ctx.fillStyle = backGrad;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#475569";
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 30px sans-serif";
-        ctx.fillText("ТЕХНИКАЛЫҚ ТӨЛҚҰЖАТ ДЕРЕКТЕРІ", 110, 765);
-
-        const mfgDate = sourceContext === "owner" ? (boxState.manufacturedDate || getTodayDateFormatted()) : getTodayDateFormatted();
-        const ownerDisplay = (sourceContext === "owner" && boxState.ownerName) ? boxState.ownerName : "Алғашқы тіркеуде көрсетіледі";
-
-        const rows = [
-          ["Өндіруші / ЖК:", "ЖК AS BUSINESS (Қазақстан)"],
-          ["Құрылғы моделі:", "AS Smart Box Pro (Wi-Fi + Cloud + RFID)"],
-          ["Сериялық нөмірі (ID):", boxId],
-          ["Шығарылған күні:", mfgDate],
-          ["Бастапқы зауыттық PIN:", "1234 (Бірінші кіргенде өзгертіледі)"],
-          ["Тіркелген иесі:", ownerDisplay],
-          ["Ресми сайт / Қолдау:", "www.as-works.kz"]
+        const todayStr = new Date().toLocaleDateString("ru-RU");
+        const specs = [
+          ["Атауы / Наименование:", "AS Smart Box (Ақылды пошта жәшігі)"],
+          ["Моделі / Модель:", "AS Smart Box Pro (Wi-Fi + Cloud + Cam)"],
+          ["Құрылғы ID / Серия №:", boxId],
+          ["Шығарылған күні / Дата:", todayStr],
+          ["Қолдау сайты / Сайт поддержки:", "www.as-works.kz"]
         ];
 
-        let yPos = 830;
-        rows.forEach(([label, val]) => {
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "22px sans-serif";
-          ctx.fillText(label, 110, yPos);
+        let sy = 205;
+        specs.forEach(([label, val]) => {
+          ctx.fillStyle = "#475569";
+          ctx.font = "700 15px Inter, sans-serif";
+          ctx.fillText(label, 72, sy);
 
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 22px sans-serif";
-          ctx.fillText(val, 430, yPos);
-          yPos += 54;
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 17px Inter, sans-serif";
+          ctx.fillText(val, 72, sy + 23);
+          sy += 66;
         });
 
-        const link = document.createElement("a");
-        link.download = `AS_Metal_Passport_${boxId}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
+        // Оң жағында — Қосымшаны ашуға арналған бірыңғай QR-код
+        roundRect(ctx, 575, 185, 250, 315, 18, "#f8fafc", "#cbd5e1");
+        if (qrCanvas) {
+          ctx.drawImage(qrCanvas, 605, 205, 190, 190);
+        }
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 14px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Қосымшаны ашу / жүктеу", 700, 422);
+        ctx.fillStyle = "#2563eb";
+        ctx.font = "700 12px Inter, sans-serif";
+        ctx.fillText("as-smart-box.vercel.app", 700, 444);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillText("Камерамен сканерлеңіз", 700, 466);
+        ctx.textAlign = "left";
 
-        showToast(currentLang === "kk"
-          ? "✅ 2 беттік Металл төлқұжат файлы жүктелді!"
-          : "✅ Файл 2-стороннего металлического паспорта скачан!");
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "800 14px Inter, sans-serif";
+        ctx.fillText("⚠️ ҚҰПИЯ: Құрылғы ID нөмірін бөгде адамдарға және курьерге көрсетпеңіз!", 72, 560);
+
+        // Кесу сызығы
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(40, 620);
+        ctx.lineTo(860, 620);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 2-БЕТ: ТІРКЕУГЕ АРНАЛҒАН НҰСҚАУЛЫҚ
+        ctx.fillStyle = "#475569";
+        ctx.font = "800 18px Inter, sans-serif";
+        ctx.fillText("2-БЕТ • ТІРКЕУГЕ АРНАЛҒАН НҰСҚАУЛЫҚ (СЫРТҚЫ БЕТІ)", 45, 656);
+
+        roundRect(ctx, 40, 672, 820, 530, 22, "#ffffff", "#94a3b8");
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 24px Inter, sans-serif";
+        ctx.fillText("ТІРКЕУГЕ АРНАЛҒАН НҰСҚАУЛЫҚ", 72, 720);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 15px Inter, sans-serif";
+        ctx.fillText("ИНСТРУКЦИЯ ПО РЕГИСТРАЦИИ УСТРОЙСТВА", 72, 744);
+
+        const steps = [
+          [
+            "1-қадам. Қосымшаны ашу:",
+            "1-беттегі QR-кодты телефон камерасымен сканерлеп, AS Smart Box веб-қосымшасын ашыңыз."
+          ],
+          [
+            "2-қадам. Құрылғыны тіркеу:",
+            "Құрылғы иесі бетінде кез келген батырманы басып, «Құрылғыны тіркеу» терезесін ашыңыз."
+          ],
+          [
+            "3-қадам. Деректерді енгізу:",
+            `Төлқұжаттағы Құрылғы ID (${boxId}), үй мекенжайын, үй Wi-Fi атауы мен құпия сөзін және профиль құпия сөзін енгізіп «Сақтау» басыңыз.`
+          ],
+          [
+            "4-қадам. Жәшікті үй Wi-Fi желісіне қосу:",
+            "Қосымшадағы «Баптау» бөліміне кіріп, AS-Box-Setup желісі арқылы (192.168.4.1) жәшікті үй Wi-Fi желісіне жалғаңыз."
+          ],
+          [
+            "5-қадам. Тапсырыстарды қабылдау:",
+            "Күтілетін тапсырыс нөмірін қосымшаға қосыңыз — курьер жәшік сыртындағы QR арқылы тапсырыс нөмірін теріп сәлемдемені салады."
+          ]
+        ];
+
+        let iy = 788;
+        steps.forEach(([title, desc]) => {
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "800 16px Inter, sans-serif";
+          ctx.fillText(title, 72, iy);
+
+          ctx.fillStyle = "#1e293b";
+          ctx.font = "600 14px Inter, sans-serif";
+          wrapCanvasText(ctx, desc, 72, iy + 22, 755, 20);
+          iy += 76;
+        });
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 13px Inter, sans-serif";
+        ctx.fillText("Қолдау қызметі: www.as-works.kz  •  ЖК AS BUSINESS", 72, 1175);
+
+        document.getElementById("passportGeneratedImg").src = canvas.toDataURL("image/png");
       }, 150);
     }
 
-    async function saveBoxAddress() {
-      const address = document.getElementById("settingsAddressInput").value.trim();
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ address })
-        });
-        boxState.address = address;
-        renderBoxState();
-        showToast(currentLang === "kk" ? "✅ Мекенжай сақталды!" : "✅ Адрес сохранён!");
-      } catch (e) {
-        showToast("❌ Сақтау қатесі");
-      }
-    }
-
-    async function saveNewOwnerPin() {
-      const newPin = document.getElementById("newOwnerPinInput").value.trim();
-      if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
-        showToast(currentLang === "kk" ? "Кемінде 4 сан енгізіңіз!" : "Введите минимум 4 цифры!");
-        return;
-      }
-      if (newPin === "1234") {
-        showToast(currentLang === "kk" ? "⚠️ 1234 кодын қоюға болмайды!" : "⚠️ Код 1234 запрещён!");
-        return;
-      }
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ownerPin: newPin })
-        });
-        boxState.ownerPin = newPin;
-        document.getElementById("newOwnerPinInput").value = "";
-        showToast(currentLang === "kk" ? "✅ Жаңа PIN-код сақталды!" : "✅ Новый PIN-код сохранён!");
-      } catch (e) {
-        showToast("❌ Сақтау қатесі");
-      }
-    }
-
-    async function executeFactoryReset() {
-      closeModal("resetConfirmModal");
-      try {
-        await fetch(`${FIREBASE_DB_URL}/boxes/${currentBoxId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            address: "",
-            ownerPin: "1234",
-            ownerName: "",
-            isActivated: false,
-            manufacturedDate: boxState.manufacturedDate || getTodayDateFormatted(),
-            isOccupied: false,
-            doorClosed: true,
-            expectedOrders: {},
-            accessLogs: {},
-            lastPhoto: "",
-            lastPhotoInfo: "",
-            openCommand: false,
-            capturePhotoCmd: false
-          })
-        });
-        showToast(currentLang === "kk"
-          ? "✅ Жәшік толық тазаланды (PIN: 1234)"
-          : "✅ Ящик полностью очищен (PIN: 1234)");
-        loadBoxDataFromCloud();
-      } catch (e) {
-        showToast("❌ Тазалау қатесі");
-      }
-    }
-
-    // ==================== FACTORY / ОТК PANEL ====================
-    let factoryQueueNum = 1;
-
-    async function openFactoryModal() {
-      document.getElementById("factoryDomainInput").value = getBaseAppUrl();
-      openModal("factoryModal");
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/factory/lastBoxNumber.json`);
-        const num = await res.json();
-        if (typeof num === "number" && num >= 1) {
-          factoryQueueNum = num;
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
         }
-      } catch (e) {}
-      updateFactoryUi();
-    }
-
-    function saveCustomAppDomain() {
-      const val = document.getElementById("factoryDomainInput").value.trim();
-      if (val.startsWith("http")) {
-        localStorage.setItem("as_box_custom_domain", val.replace(/\/+$/, ""));
-        generateFactoryQrs();
-        showToast("✅ Домен сақталды!");
       }
+      ctx.fillText(line, x, y);
     }
 
-    function formatBoxSeries(num) {
-      return "box_" + String(num).padStart(3, "0");
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
     }
 
-    function updateFactoryUi() {
-      const series = formatBoxSeries(factoryQueueNum);
-      document.getElementById("factoryQueueBadge").textContent = `Кезек: #${String(factoryQueueNum).padStart(3, "0")}`;
-      document.getElementById("factoryBoxIdInput").value = series;
-      generateFactoryQrs();
-    }
-
-    async function incrementNextFactoryBox() {
-      factoryQueueNum++;
-      updateFactoryUi();
-      try {
-        await fetch(`${FIREBASE_DB_URL}/factory/lastBoxNumber.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(factoryQueueNum)
-        });
-      } catch (e) {}
-    }
-
-    function generateFactoryQrs() {
-      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || "box_001";
-      const baseUrl = getBaseAppUrl();
-      currentBoxId = boxId;
-      document.getElementById("headerBoxId").textContent = boxId;
-      document.getElementById("factoryPassportText").textContent =
-        `AS smart box • Серия №: ${boxId} • Бастапқы PIN: 1234`;
-
-      renderQrCode("factoryOwnerQr", `${baseUrl}/?box=${boxId}&mode=owner`, "#1d4ed8");
-      renderQrCode("factoryCourierQr", `${baseUrl}/?box=${boxId}`, "#0f172a");
-    }
-
-    async function factoryTestUnlock() {
-      await sendUnlockCommand("ОТК Цех тексерісі", null);
-    }
-
-    function renderQrCode(containerId, urlText, colorDark) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      new QRCode(container, {
-        text: urlText,
-        width: 175,
-        height: 175,
-        colorDark: colorDark,
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.L
-      });
-    }
-
-    function downloadQrCanvas(containerId, filenamePrefix) {
-      const canvas = document.querySelector(`#${containerId} canvas`);
-      if (!canvas) return;
-      const boxId = document.getElementById("factoryBoxIdInput")?.value.trim() || currentBoxId;
+    document.getElementById("downloadPassportPngBtn").addEventListener("click", () => {
+      const imgSrc = document.getElementById("passportGeneratedImg").src;
+      if (!imgSrc) return;
+      const boxId = document.getElementById("factoryBoxIdInput").value.trim() || activeBoxId;
       const link = document.createElement("a");
-      link.download = `${filenamePrefix}_${boxId}.png`;
-      link.href = canvas.toDataURL("image/png");
+      link.download = `AS_Passport_${boxId}.png`;
+      link.href = imgSrc;
       link.click();
-    }
+    });
 
-    // ==================== HELPERS ====================
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toastMsg");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 3000);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    applyTranslations();
+    updateViewModeUI();
+    fetchBoxFromCloud().then(() => {
+      if (currentViewMode === "owner" && !isOwnerAuthenticated) {
+        promptOwnerGateIfNeeded();
+      }
+    });
+    setInterval(fetchBoxFromCloud, 4000);
   </script>
 </body>
 </html>
