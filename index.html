@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AS Smart Box Web App</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AS Smart Box" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Ctext x='256' y='318' font-family='Arial,sans-serif' font-weight='900' font-size='215' fill='%23ffffff' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -718,7 +724,7 @@
         doorClosed: "Есік жабық",
         doorOpen: "Есік ашық",
         boxEmpty: "Жәшік бос",
-        boxFull: "Сәлемдеме бар",
+        boxFull: "Жәшік бос емес",
         boxEmptyDesc: "Жәшік ішінде сәлемдеме жоқ, курьерге дайын",
         boxFullDesc: "Жәшік ішінде сәлемдеме бар, алып кетуге болады",
         ownerUnlockBtn: "Жәшікті ашу",
@@ -787,8 +793,8 @@
         remoteControlTitle: "Удалённый\nконтроль",
         doorClosed: "Дверь закрыта",
         doorOpen: "Дверь открыта",
-        boxEmpty: "Ящик пустой",
-        boxFull: "Есть посылка",
+        boxEmpty: "Ящик свободен",
+        boxFull: "Ящик занят",
         boxEmptyDesc: "Внутри посылок нет, ящик готов для курьера",
         boxFullDesc: "Внутри ящика есть посылка, можно забрать",
         ownerUnlockBtn: "Открыть ящик",
@@ -1055,17 +1061,24 @@
 
       const headerCourierBadge = document.getElementById("headerCourierBoxStatusBadge");
       const courierOccupiedWarn = document.getElementById("courierOccupiedWarningBanner");
+      const courierOrderInput = document.getElementById("courierOrderInput");
       const courierUnlockBtn = document.getElementById("courierUnlockBtn");
 
       if (boxState.isOccupied) {
         headerCourierBadge.textContent = t("boxFull");
         headerCourierBadge.className = (currentViewMode === "courier" ? "inline-flex " : "hidden ") + "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/90 dark:text-amber-400 dark:border-amber-700/60 shrink-0 whitespace-nowrap";
         courierOccupiedWarn.classList.remove("hidden");
+        courierOrderInput.disabled = true;
+        courierOrderInput.classList.add("opacity-50", "cursor-not-allowed");
+        courierUnlockBtn.disabled = true;
         courierUnlockBtn.className = "w-full py-3.5 rounded-2xl bg-slate-400 dark:bg-slate-700 text-slate-800 dark:text-slate-300 font-extrabold text-base flex items-center justify-center gap-2 cursor-not-allowed opacity-80";
       } else {
         headerCourierBadge.textContent = t("boxEmpty");
         headerCourierBadge.className = (currentViewMode === "courier" ? "inline-flex " : "hidden ") + "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-700/60 shrink-0 whitespace-nowrap";
         courierOccupiedWarn.classList.add("hidden");
+        courierOrderInput.disabled = false;
+        courierOrderInput.classList.remove("opacity-50", "cursor-not-allowed");
+        courierUnlockBtn.disabled = false;
         courierUnlockBtn.className = "w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25";
       }
 
@@ -1402,7 +1415,27 @@
         return;
       }
 
-      const entries = Object.entries(boxState.expectedOrders || {});
+      // Firebase серверінен дәл сол сәттегі жәшік күйін тікелей тексеру
+      let liveExpectedOrders = boxState.expectedOrders || {};
+      try {
+        const liveRes = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json?t=${Date.now()}`);
+        if (liveRes.ok) {
+          const liveData = await liveRes.json();
+          if (liveData && liveData.isOccupied) {
+            boxState.isOccupied = true;
+            renderBoxStateToUI();
+            showToast(currentLang === "kk"
+              ? "⛔ Жәшік бос емес! Ішінде басқа сәлемдеме бар, иесі алғанша салынбайды."
+              : "⛔ Ящик занят! Внутри уже есть посылка, новый заказ не принимается.");
+            return;
+          }
+          if (liveData && liveData.expectedOrders) {
+            liveExpectedOrders = liveData.expectedOrders;
+          }
+        }
+      } catch (e) {}
+
+      const entries = Object.entries(liveExpectedOrders);
       const matched = entries.find(([, item]) => {
         if (!item || item.used) return false;
         const stored = String(item.orderNumber || "").trim().toUpperCase();
@@ -1428,6 +1461,7 @@
 
       await patchBoxCloud({
         openCommand: true,
+        openByOwner: false,
         isOccupied: true,
         doorClosed: false,
         lastActivity: `Курьер ашты (${orderObj.orderNumber})`
@@ -1461,6 +1495,7 @@
       await appendHistoryLog("🔓 Иесі жәшікті қашықтан ашты");
       await patchBoxCloud({
         openCommand: true,
+        openByOwner: true,
         lastActivity: "Иесі қашықтан ашты"
       });
       showToast(currentLang === "kk" ? "🔓 Жәшікті ашу бұйрығы жіберілді!" : "🔓 Команда открытия отправлена!");
@@ -1474,7 +1509,7 @@
       }
       await patchBoxCloud({
         isOccupied: nextState,
-        lastActivity: nextState ? "Иесі: сәлемдеме бар деп белгіледі" : "Иесі: жәшік бос деп белгіледі"
+        lastActivity: nextState ? "Иесі: жәшік бос емес деп белгіледі" : "Иесі: жәшік бос деп белгіледі"
       });
     });
 
@@ -1971,6 +2006,13 @@
       }
     });
     setInterval(fetchBoxFromCloud, 4000);
+
+    // PWA Service Worker тіркеу (телефонға қосымша ретінде орнату үшін)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
