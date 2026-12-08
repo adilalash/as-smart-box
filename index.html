@@ -137,6 +137,18 @@
           </div>
         </div>
 
+        <!-- Курьер құлыпты ашқан соң шығатын міндетті қадамдық ескерту -->
+        <div id="courierPlaceAndCloseBanner" class="hidden rounded-2xl p-3.5 bg-sky-100 border-2 border-sky-400 text-sky-950 dark:bg-sky-950/80 dark:border-sky-500/70 dark:text-sky-100 text-xs font-extrabold leading-relaxed flex flex-col gap-1.5 shadow-md">
+          <div class="flex items-center gap-2 text-sm">
+            <span>📢</span>
+            <span data-i18n="courierStepInstructionTitle">Тапсырысты салыңыз, одан кейін есікті жабыңыз!</span>
+          </div>
+          <div class="text-[11px] font-semibold opacity-90 flex items-center gap-3 pt-0.5">
+            <span id="courierLiveParcelCheck">⏳ Зат салынуы күтілуде...</span>
+            <span id="courierLiveDoorCheck">🚪 Есік жабылуы күтілуде...</span>
+          </div>
+        </div>
+
         <!-- Жәшік бос болмаған кездегі қауіпсіздік ескерту жолағы -->
         <div id="courierOccupiedWarningBanner" class="hidden rounded-2xl p-3 bg-rose-100 border border-rose-300 text-rose-900 dark:bg-rose-950/70 dark:border-rose-700/70 dark:text-rose-200 text-xs font-bold leading-relaxed flex items-start gap-2">
           <span class="text-base shrink-0">⛔</span>
@@ -183,19 +195,24 @@
             </h2>
           </div>
 
-          <button id="ownerDoorStatusBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-400 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-600/60 shadow-md shrink-0 whitespace-nowrap transition">
+          <!-- Есік датчигі (геркон IO47) нақты күй индикаторы -->
+          <span id="ownerDoorStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-400 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-600/60 shadow-sm shrink-0 whitespace-nowrap select-none">
             Есік жабық
-          </button>
+          </span>
         </div>
 
-        <div class="bg-emerald-50 dark:bg-[#0d191e] rounded-2xl p-3.5 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-3">
-          <p id="ownerInnerBoxDesc" data-i18n="boxEmptyDesc" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-            Жәшік ішінде сәлемдеме жоқ, курьерге дайын
-          </p>
+        <!-- Ультрадыбыстық датчик (IO38/IO39) нақты күй индикаторы (батырма емес, тек датчик көрсеткіші) -->
+        <div id="ownerBoxSensorCard" class="bg-emerald-50 dark:bg-[#0d191e] rounded-2xl p-3.5 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <p id="ownerInnerBoxDesc" data-i18n="boxEmptyDesc" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              Жәшік ішінде сәлемдеме жоқ, курьерге дайын
+            </p>
+            <span id="ownerSensorDistanceLabel" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
+          </div>
 
-          <button id="ownerBoxEmptyActionBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border-2 border-emerald-500 dark:bg-emerald-900/80 dark:hover:bg-emerald-800 dark:text-emerald-300 dark:border-emerald-500/60 shadow-md active:scale-95 transition shrink-0">
+          <span id="ownerBoxSensorStatusBadge" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-500 dark:bg-emerald-900/80 dark:text-emerald-300 dark:border-emerald-500/60 shadow-sm shrink-0 whitespace-nowrap select-none">
             Жәшік бос
-          </button>
+          </span>
         </div>
 
         <button id="ownerUnlockBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25">
@@ -666,11 +683,14 @@
     let currentLang = localStorage.getItem("as_lang") || "kk";
     let currentViewMode = hasCourierQrParam ? "courier" : "owner";
     let isOwnerAuthenticated = sessionStorage.getItem("as_owner_auth_" + activeBoxId) === "true";
-    let courierOrderStatus = "waiting";
+
+    // Курьер сессиясы: "idle" -> "unlocked_waiting_drop" -> "accepted"
+    let courierSessionState = "idle";
+    let activeCourierOrderInfo = null;
+
     let logoTapCount = 0;
     let logoTapTimer = null;
 
-    // Қауіпсіздік: брутфорстан қорғау есептегіштері
     let loginFailCount = 0;
     let loginLockedUntil = 0;
     let recoverFailCount = 0;
@@ -711,6 +731,11 @@
         roleOwnerDefault: "Құрылғы иесі",
         btnSettings: "Баптау",
         courierTitle: "Сәлемдемені салу",
+        courierStepInstructionTitle: "Тапсырысты салыңыз, одан кейін есікті жабыңыз!",
+        courierParcelDetectedOk: "✅ Сәлемдеме салынды",
+        courierParcelWaiting: "⏳ Зат салынуы күтілуде...",
+        courierDoorClosedOk: "✅ Есік жабылды",
+        courierDoorWaiting: "🚪 Есік жабылуы күтілуде...",
         courierBoxOccupiedWarn: "Жәшік бос емес! Ішінде басқа сәлемдеме бар — иесі алғанша жаңа тапсырыс салынбайды.",
         deliveryAddressLabel: "Мекенжай:",
         addressNotSet: "Мекенжай көрсетілмеген",
@@ -781,6 +806,11 @@
         roleOwnerDefault: "Владелец устройства",
         btnSettings: "Настройки",
         courierTitle: "Вложить посылку",
+        courierStepInstructionTitle: "Вложите заказ, затем закройте дверцу!",
+        courierParcelDetectedOk: "✅ Посылка обнаружена",
+        courierParcelWaiting: "⏳ Ожидание вложения...",
+        courierDoorClosedOk: "✅ Дверца закрыта",
+        courierDoorWaiting: "🚪 Ожидание закрытия дверцы...",
         courierBoxOccupiedWarn: "Ящик занят! Внутри уже есть посылка — новый заказ не принимается, пока владелец не заберёт её.",
         deliveryAddressLabel: "Адрес:",
         addressNotSet: "Адрес не указан",
@@ -856,7 +886,7 @@
       toast.textContent = msg;
       toast.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3400);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3600);
     }
 
     function downloadImageRobust(sourceElementOrUrl, fileName) {
@@ -945,18 +975,14 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (data && typeof data === "object") {
-          const prevDoorClosed = boxState.doorClosed;
           const nextDoorClosed = data.doorClosed !== false;
-
-          if (courierOrderStatus === "waiting" && !prevDoorClosed && nextDoorClosed && data.isOccupied) {
-            courierOrderStatus = "accepted";
-          }
+          const nextIsOccupied = Boolean(data.isOccupied);
 
           boxState = {
             address: data.address || "",
             ownerPin: String(data.ownerPin || ""),
             isClaimed: Boolean(data.isClaimed),
-            isOccupied: Boolean(data.isOccupied),
+            isOccupied: nextIsOccupied,
             doorClosed: nextDoorClosed,
             sensorDistance: data.sensorDistance ?? null,
             lastActivity: data.lastActivity || "",
@@ -966,6 +992,19 @@
             accessLogs: data.accessLogs || {}
           };
           saveLocalCachedBox(activeBoxId, boxState);
+
+          // ҚАУІПСІЗДІК: Тек нақты зат салынғаны (isOccupied == true) ЖӘНЕ есік жабылғаны (doorClosed == true) расталғанда ғана "Қабылданды" болады!
+          if (courierSessionState === "unlocked_waiting_drop" && nextIsOccupied && nextDoorClosed) {
+            courierSessionState = "accepted";
+            if (activeCourierOrderInfo) {
+              const logLabel = `✅ Курьер салды және есікті жапты: №${activeCourierOrderInfo.orderNumber}${activeCourierOrderInfo.note ? ` (${activeCourierOrderInfo.note})` : ""}`;
+              activeCourierOrderInfo = null;
+              await appendHistoryLog(logLabel);
+              showToast(currentLang === "kk"
+                ? "✅ Сәлемдеме салынып, есік жабылды — Тапсырыс қабылданды!"
+                : "✅ Посылка вложена, дверца закрыта — Заказ принят!");
+            }
+          }
         }
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 dot-pulse shrink-0";
         statusTxt.textContent = currentLang === "kk" ? "AS Cloud қосылған" : "AS Cloud подключен";
@@ -1061,8 +1100,20 @@
 
       const headerCourierBadge = document.getElementById("headerCourierBoxStatusBadge");
       const courierOccupiedWarn = document.getElementById("courierOccupiedWarningBanner");
+      const courierPlaceBanner = document.getElementById("courierPlaceAndCloseBanner");
+      const courierLiveParcelCheck = document.getElementById("courierLiveParcelCheck");
+      const courierLiveDoorCheck = document.getElementById("courierLiveDoorCheck");
       const courierOrderInput = document.getElementById("courierOrderInput");
       const courierUnlockBtn = document.getElementById("courierUnlockBtn");
+
+      // Курьердің қадамдық нұсқау баннері
+      if (courierSessionState === "unlocked_waiting_drop") {
+        courierPlaceBanner.classList.remove("hidden");
+        courierLiveParcelCheck.textContent = boxState.isOccupied ? t("courierParcelDetectedOk") : t("courierParcelWaiting");
+        courierLiveDoorCheck.textContent = boxState.doorClosed ? t("courierDoorClosedOk") : t("courierDoorWaiting");
+      } else {
+        courierPlaceBanner.classList.add("hidden");
+      }
 
       if (boxState.isOccupied) {
         headerCourierBadge.textContent = t("boxFull");
@@ -1083,7 +1134,7 @@
       }
 
       const orderDeliveryBadge = document.getElementById("courierOrderDeliveryBadge");
-      if (courierOrderStatus === "accepted") {
+      if (courierSessionState === "accepted") {
         orderDeliveryBadge.textContent = t("orderStatusAccepted");
         orderDeliveryBadge.className = "inline-flex items-center px-4 py-2 rounded-2xl text-[13px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/90 dark:text-emerald-300 dark:border-emerald-600/60 shadow-sm";
       } else {
@@ -1091,25 +1142,40 @@
         orderDeliveryBadge.className = "inline-flex items-center px-4 py-2 rounded-2xl text-[13px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700/60 shadow-sm";
       }
 
-      const doorBtn = document.getElementById("ownerDoorStatusBtn");
+      // ИЕСІ: Есік датчигі (геркон IO47) индикаторы
+      const doorBadge = document.getElementById("ownerDoorStatusBadge");
       if (boxState.doorClosed) {
-        doorBtn.textContent = t("doorClosed");
-        doorBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-400 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-600/60 shadow-md shrink-0 whitespace-nowrap transition";
+        doorBadge.textContent = t("doorClosed");
+        doorBadge.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-400 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-600/60 shadow-sm shrink-0 whitespace-nowrap select-none";
       } else {
-        doorBtn.textContent = t("doorOpen");
-        doorBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-400 dark:bg-amber-950/90 dark:text-amber-400 dark:border-amber-500/70 shadow-md shrink-0 whitespace-nowrap transition";
+        doorBadge.textContent = t("doorOpen");
+        doorBadge.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-400 dark:bg-amber-950/90 dark:text-amber-400 dark:border-amber-500/70 shadow-sm shrink-0 whitespace-nowrap select-none";
       }
 
+      // ИЕСІ: Ультрадыбыстық датчик (IO38/IO39) индикаторы (батырма емес, тек датчик көрсеткіші)
+      const sensorCard = document.getElementById("ownerBoxSensorCard");
       const innerDesc = document.getElementById("ownerInnerBoxDesc");
-      const emptyActionBtn = document.getElementById("ownerBoxEmptyActionBtn");
-      if (boxState.isOccupied) {
-        innerDesc.textContent = t("boxFullDesc");
-        emptyActionBtn.textContent = t("boxFull");
-        emptyActionBtn.className = "px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 border-2 border-amber-400 dark:bg-amber-900/80 dark:hover:bg-amber-800 dark:text-amber-200 dark:border-amber-500/70 shadow-md active:scale-95 transition shrink-0";
+      const distLabel = document.getElementById("ownerSensorDistanceLabel");
+      const sensorStatusBadge = document.getElementById("ownerBoxSensorStatusBadge");
+
+      if (boxState.sensorDistance !== null && boxState.sensorDistance !== undefined) {
+        distLabel.textContent = currentLang === "kk"
+          ? `Датчик өлшемі: ${boxState.sensorDistance} см`
+          : `Показание датчика: ${boxState.sensorDistance} см`;
       } else {
+        distLabel.textContent = "";
+      }
+
+      if (boxState.isOccupied) {
+        sensorCard.className = "bg-amber-50 dark:bg-[#1e170d] rounded-2xl p-3.5 border border-amber-300 dark:border-amber-800/60 flex items-center justify-between gap-3";
+        innerDesc.textContent = t("boxFullDesc");
+        sensorStatusBadge.textContent = t("boxFull");
+        sensorStatusBadge.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 border border-amber-400 dark:bg-amber-900/80 dark:text-amber-200 dark:border-amber-500/70 shadow-sm shrink-0 whitespace-nowrap select-none";
+      } else {
+        sensorCard.className = "bg-emerald-50 dark:bg-[#0d191e] rounded-2xl p-3.5 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-3";
         innerDesc.textContent = t("boxEmptyDesc");
-        emptyActionBtn.textContent = t("boxEmpty");
-        emptyActionBtn.className = "px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border-2 border-emerald-500 dark:bg-emerald-900/80 dark:hover:bg-emerald-800 dark:text-emerald-300 dark:border-emerald-500/60 shadow-md active:scale-95 transition shrink-0";
+        sensorStatusBadge.textContent = t("boxEmpty");
+        sensorStatusBadge.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-500 dark:bg-emerald-900/80 dark:text-emerald-300 dark:border-emerald-500/60 shadow-sm shrink-0 whitespace-nowrap select-none";
       }
 
       const ordersListEl = document.getElementById("ordersListContainer");
@@ -1415,7 +1481,6 @@
         return;
       }
 
-      // Firebase серверінен дәл сол сәттегі жәшік күйін тікелей тексеру
       let liveExpectedOrders = boxState.expectedOrders || {};
       try {
         const liveRes = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json?t=${Date.now()}`);
@@ -1454,31 +1519,23 @@
         body: JSON.stringify({ used: true })
       });
 
-      courierOrderStatus = "waiting";
+      // Тек құлыпты ашу бұйрығы беріледі; isOccupied пен doorClosed күйін тақтадағы нақты датчиктер анықтайды!
+      courierSessionState = "unlocked_waiting_drop";
+      activeCourierOrderInfo = { orderNumber: orderObj.orderNumber, note: orderObj.note || "" };
 
-      const logLabel = `📦 Курьер салды: №${orderObj.orderNumber}${orderObj.note ? ` (${orderObj.note})` : ""}`;
+      const logLabel = `🔓 Курьер құлыпты ашты: №${orderObj.orderNumber}${orderObj.note ? ` (${orderObj.note})` : ""}`;
       await appendHistoryLog(logLabel);
 
       await patchBoxCloud({
         openCommand: true,
         openByOwner: false,
-        isOccupied: true,
-        doorClosed: false,
         lastActivity: `Курьер ашты (${orderObj.orderNumber})`
       });
 
       document.getElementById("courierOrderInput").value = "";
       showToast(currentLang === "kk"
-        ? "🔓 Жәшік ашылды! Сәлемдемені салып есікті жабыңыз."
-        : "🔓 Ящик открыт! Вложите посылку и закройте дверцу.");
-
-      clearTimeout(window._courierCloseWatchTimer);
-      window._courierCloseWatchTimer = setTimeout(async () => {
-        if (courierOrderStatus === "waiting") {
-          courierOrderStatus = "accepted";
-          await patchBoxCloud({ doorClosed: true });
-        }
-      }, 6000);
+        ? "🔓 Жәшік ашылды! Тапсырысты салыңыз, одан кейін есікті жабыңыз."
+        : "🔓 Ящик открыт! Вложите заказ, затем закройте дверцу.");
     });
 
     const confirmUnlockModal = document.getElementById("confirmUnlockModal");
@@ -1500,17 +1557,6 @@
       });
       showToast(currentLang === "kk" ? "🔓 Жәшікті ашу бұйрығы жіберілді!" : "🔓 Команда открытия отправлена!");
       fetchBoxFromCloud();
-    });
-
-    document.getElementById("ownerBoxEmptyActionBtn").addEventListener("click", async () => {
-      const nextState = !boxState.isOccupied;
-      if (!nextState) {
-        courierOrderStatus = "waiting";
-      }
-      await patchBoxCloud({
-        isOccupied: nextState,
-        lastActivity: nextState ? "Иесі: жәшік бос емес деп белгіледі" : "Иесі: жәшік бос деп белгіледі"
-      });
     });
 
     document.getElementById("addOrderBtn").addEventListener("click", async () => {
@@ -1552,10 +1598,9 @@
 
     document.getElementById("requestCapturePhotoBtn").addEventListener("click", async () => {
       await patchBoxCloud({ capturePhotoCmd: true });
-      showToast(currentLang === "kk" ? "📷 Камераға түсіру сұранысы жіберілді..." : "📷 Запрос на снимок отправлен...");
+      showToast(currentLang === "kk" ? "📷 Камераға түсіру сұранысы жіберілді (3-4 сек)..." : "📷 Запрос на снимок отправлен (3-4 сек)...");
     });
 
-    // ⚙️ Иесінің Баптау терезесі (Өндіруші панелімен 100% бірдей QR сілтеме мен өлшем)
     const ownerSettingsModal = document.getElementById("ownerSettingsModal");
     topSettingsBtn.addEventListener("click", () => {
       if (!promptOwnerGateIfNeeded()) return;
@@ -1611,7 +1656,8 @@
       sessionStorage.removeItem("as_owner_auth_" + activeBoxId);
       localStorage.removeItem("as_box_cache_" + activeBoxId);
       isOwnerAuthenticated = false;
-      courierOrderStatus = "waiting";
+      courierSessionState = "idle";
+      activeCourierOrderInfo = null;
       boxState = {
         address: "",
         ownerPin: "",
@@ -1778,7 +1824,7 @@
       factoryModal.classList.add("hidden");
     });
 
-    // ҚАРАПАЙЫМ ҚАҒАЗҒА БАСЫП ШЫҒАРУҒА АРНАЛҒАН 2 БЕТТІК ТӨЛҚҰЖАТ (PNG)
+    // 2 БЕТТІК ТӨЛҚҰЖАТ (PNG)
     const passportModal = document.getElementById("passportModal");
 
     document.getElementById("openPassportPreviewBtn").addEventListener("click", () => {
@@ -1814,9 +1860,6 @@
         ctx.fillStyle = "#f1f5f9";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // =================================================================
-        // 1-БЕТ: ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ / ПАСПОРТ УСТРОЙСТВА
-        // =================================================================
         ctx.fillStyle = "#475569";
         ctx.font = "800 18px Inter, sans-serif";
         ctx.fillText("1-БЕТ • ҚҰРЫЛҒЫ ТӨЛҚҰЖАТЫ / ПАСПОРТ УСТРОЙСТВА", 45, 44);
@@ -1876,7 +1919,6 @@
         ctx.font = "800 13px Inter, sans-serif";
         ctx.fillText("⚠️ ҚҰПИЯ: Құрылғы ID нөмірін бөгде адамдарға көрсетпеңіз! / Не передавайте ID посторонним!", 72, 524);
 
-        // Қию сызығы
         ctx.strokeStyle = "#94a3b8";
         ctx.setLineDash([10, 8]);
         ctx.beginPath();
@@ -1885,9 +1927,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // =================================================================
-        // 2-БЕТ: ТІРКЕУГЕ АРНАЛҒАН НҰСҚАУЛЫҚ (ҚАЗ + РУС, ЫҚШАМДАЛҒАН)
-        // =================================================================
         ctx.fillStyle = "#475569";
         ctx.font = "800 18px Inter, sans-serif";
         ctx.fillText("2-БЕТ • ТІРКЕУ НҰСҚАУЛЫҒЫ / ИНСТРУКЦИЯ ПО РЕГИСТРАЦИИ", 45, 614);
@@ -1947,7 +1986,6 @@
           iy += 27;
         });
 
-        // 2-беттің ең астындағы Өндіруші жазуы (ықшам орналасқан)
         ctx.strokeStyle = "#e2e8f0";
         ctx.beginPath();
         ctx.moveTo(72, 1142);
@@ -2005,9 +2043,8 @@
         promptOwnerGateIfNeeded();
       }
     });
-    setInterval(fetchBoxFromCloud, 4000);
+    setInterval(fetchBoxFromCloud, 3000);
 
-    // PWA Service Worker тіркеу (телефонға қосымша ретінде орнату үшін)
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
