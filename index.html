@@ -122,14 +122,14 @@
 
       <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex flex-col gap-2">
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="text-2xl shrink-0">📦</span>
-            <h2 data-i18n="courierTitle" class="text-lg sm:text-xl font-extrabold leading-tight whitespace-nowrap text-slate-900 dark:text-white">
+            <h2 data-i18n="courierTitle" class="text-[18px] sm:text-xl font-extrabold leading-tight text-slate-900 dark:text-white">
               Сәлемдемені салу
             </h2>
           </div>
 
-          <!-- Мекенжай терезесі: Сәлемдеме салу сөзінің дәл астында (скриншот дәлелі үшін) -->
+          <!-- Мекенжай терезесі: Сәлемдеме салу сөзінің дәл астында -->
           <div class="bg-slate-100 dark:bg-[#131926] rounded-xl px-3 py-2 border border-slate-300 dark:border-slate-700/80 flex items-center gap-1.5 min-w-0">
             <span class="text-xs shrink-0">📍</span>
             <span id="courierAddressValue" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
@@ -144,7 +144,7 @@
           </div>
         </div>
 
-        <!-- Қабылданған тапсырыс дәлел блогы (Қабылданды күйіне өткенде ғана көрінеді) -->
+        <!-- Қабылданған тапсырыс растау блогы (тек дәл сол сәтте расталғанда ғана көрсетіледі) -->
         <div id="courierAcceptedReceiptBox" class="hidden rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-400 text-emerald-950 dark:bg-emerald-950/75 dark:border-emerald-500/70 dark:text-emerald-100 flex flex-col gap-2 shadow-sm">
           <div class="flex items-center justify-between gap-2 text-xs font-extrabold border-b border-emerald-200 dark:border-emerald-800/70 pb-2">
             <span id="courierAcceptedOrderNum" class="tracking-wide">№ —</span>
@@ -189,6 +189,13 @@
         <p data-i18n="courierOneTimeWarn" class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">
           Бір тапсырысқа бір-ақ рет ашылады!
         </p>
+
+        <!-- Орындалған тапсырыстар батырмасы (карточканың ең астында) -->
+        <button id="openCourierReceiptsBtn" type="button" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-[#131926] dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition mt-0.5">
+          <span>📋</span>
+          <span data-i18n="courierReceiptsBtnShort">Орындалған тапсырыстар</span>
+          <span id="courierReceiptsCountBadge" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-black">0</span>
+        </button>
       </section>
     </main>
 
@@ -207,13 +214,13 @@
             </h2>
           </div>
 
-          <!-- Есік датчигі (геркон IO47) нақты күй индикаторы -->
+          <!-- Есік датчигі (IO19) нақты күй индикаторы -->
           <span id="ownerDoorStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-400 dark:bg-emerald-950/90 dark:text-emerald-400 dark:border-emerald-600/60 shadow-sm shrink-0 whitespace-nowrap select-none">
-            Есік жабық
+            Жабық тұр
           </span>
         </div>
 
-        <!-- Ультрадыбыстық датчик (IO38/IO39) нақты күй индикаторы (батырма емес, тек датчик көрсеткіші) -->
+        <!-- Ультрадыбыстық датчик (IO38/IO20) нақты күй индикаторы -->
         <div id="ownerBoxSensorCard" class="bg-emerald-50 dark:bg-[#0d191e] rounded-2xl p-3.5 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5 min-w-0">
             <p id="ownerInnerBoxDesc" data-i18n="boxEmptyDesc" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -326,6 +333,36 @@
       </section>
     </main>
 
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛ К-1: КУРЬЕРДІҢ ОРЫНДАЛҒАН ТАПСЫРЫСТАРЫ (ТҮБІРТЕКТЕР) -->
+  <!-- ======================================================================= -->
+  <div id="courierReceiptsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3.5">
+    <div class="glass-card w-full max-w-[395px] max-h-[88vh] rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📋</span>
+          <h3 data-i18n="courierReceiptsModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Орындалған тапсырыстар</h3>
+        </div>
+        <button id="closeCourierReceiptsBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="courierReceiptsList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2.5 pr-0.5">
+        <div data-i18n="courierNoReceipts" class="text-center text-xs text-slate-500 py-8">
+          Сақталған түбіртектер әзірге жоқ
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200 dark:border-slate-700">
+        <button id="clearAllCourierReceiptsBtn" type="button" data-i18n="courierClearAllReceipts" class="py-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/70 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 font-extrabold text-xs">
+          🗑️ Барлығын өшіру
+        </button>
+        <button id="closeCourierReceiptsBottomBtn" type="button" data-i18n="btnClose" class="py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs">
+          Жабу
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ======================================================================= -->
@@ -692,9 +729,18 @@
     let activeBoxId = (urlParams.get("box") || localStorage.getItem("as_active_box") || "box_001").trim();
     localStorage.setItem("as_active_box", activeBoxId);
 
-    let currentLang = localStorage.getItem("as_lang") || "kk";
     let currentViewMode = hasCourierQrParam ? "courier" : "owner";
     let isOwnerAuthenticated = sessionStorage.getItem("as_owner_auth_" + activeBoxId) === "true";
+
+    // Рөлге тәуелсіз тіл және тақырып баптаулары
+    let courierLang = localStorage.getItem("as_lang_courier") || localStorage.getItem("as_lang") || "kk";
+    let ownerLang = localStorage.getItem("as_lang_owner") || localStorage.getItem("as_lang") || "kk";
+    let courierTheme = localStorage.getItem("as_theme_courier") || localStorage.getItem("as_theme") || "dark";
+    let ownerTheme = localStorage.getItem("as_theme_owner") || localStorage.getItem("as_theme") || "dark";
+
+    function getActiveLang() {
+      return currentViewMode === "courier" ? courierLang : ownerLang;
+    }
 
     // Курьер сессиясы: "idle" -> "unlocked_waiting_drop" -> "accepted"
     let courierSessionState = "idle";
@@ -708,6 +754,36 @@
     let loginLockedUntil = 0;
     let recoverFailCount = 0;
     let recoverLockedUntil = 0;
+
+    // Курьердің телефонында сақталатын қабылданған тапсырыстар түбіртектері
+    function getCourierSavedReceipts() {
+      try {
+        const raw = localStorage.getItem("as_courier_receipts");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCourierReceipt(receiptObj) {
+      try {
+        const list = getCourierSavedReceipts();
+        list.unshift(receiptObj);
+        localStorage.setItem("as_courier_receipts", JSON.stringify(list.slice(0, 100)));
+      } catch (e) {}
+    }
+
+    function deleteCourierReceiptById(receiptId) {
+      try {
+        const list = getCourierSavedReceipts().filter(r => r.id !== receiptId);
+        localStorage.setItem("as_courier_receipts", JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function clearAllCourierReceipts() {
+      try {
+        localStorage.removeItem("as_courier_receipts");
+      } catch (e) {}
+    }
 
     function getLocalCachedBox(boxId) {
       try {
@@ -744,6 +820,11 @@
         roleOwnerDefault: "Құрылғы иесі",
         btnSettings: "Баптау",
         courierTitle: "Сәлемдемені салу",
+        courierReceiptsBtnShort: "Орындалған тапсырыстар",
+        courierReceiptsModalTitle: "Орындалған тапсырыстар",
+        courierNoReceipts: "Сақталған түбіртектер әзірге жоқ",
+        courierClearAllReceipts: "🗑️ Барлығын өшіру",
+        btnClose: "Жабу",
         courierStepInstructionTitle: "Затты салып, жәшікті жабыңыз!",
         courierParcelDetectedOk: "✅ Сәлемдеме салынды",
         courierParcelWaiting: "⏳ Зат салынуы күтілуде...",
@@ -759,7 +840,7 @@
         courierUnlockBtn: "Тексеру және жәшікті ашу",
         courierOneTimeWarn: "Бір тапсырысқа бір-ақ рет ашылады!",
         orderStatusWaiting: "Тапсырыс күйі: Күтілуде",
-        orderStatusAccepted: "Тапсырыс күйі: Қабылданды",
+        orderStatusAccepted: "Тапсырыс күйі: Орындалды",
         remoteControlTitle: "Қашықтан\nбақылау",
         doorClosed: "Жабық тұр",
         doorOpen: "Ашық тұр",
@@ -821,6 +902,11 @@
         roleOwnerDefault: "Владелец устройства",
         btnSettings: "Настройки",
         courierTitle: "Вложить посылку",
+        courierReceiptsBtnShort: "Выполненные заказы",
+        courierReceiptsModalTitle: "Выполненные заказы",
+        courierNoReceipts: "Сохранённых чеков пока нет",
+        courierClearAllReceipts: "🗑️ Удалить все",
+        btnClose: "Закрыть",
         courierStepInstructionTitle: "Вложите заказ и закройте ящик!",
         courierParcelDetectedOk: "✅ Посылка вложена",
         courierParcelWaiting: "⏳ Ожидание вложения...",
@@ -836,7 +922,7 @@
         courierUnlockBtn: "Проверить и открыть ящик",
         courierOneTimeWarn: "На один заказ — только одно открытие!",
         orderStatusWaiting: "Статус заказа: Ожидается",
-        orderStatusAccepted: "Статус заказа: Принят",
+        orderStatusAccepted: "Статус заказа: Выполнен",
         remoteControlTitle: "Удалённый\nконтроль",
         doorClosed: "Закрыто",
         doorOpen: "Открыто",
@@ -895,7 +981,8 @@
     };
 
     function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.kk[key] || key;
+      const lang = getActiveLang();
+      return (I18N[lang] && I18N[lang][key]) || I18N.kk[key] || key;
     }
 
     function showToast(msg) {
@@ -907,6 +994,7 @@
     }
 
     function downloadImageRobust(sourceElementOrUrl, fileName) {
+      const lang = getActiveLang();
       try {
         let dataUrl = "";
         if (typeof sourceElementOrUrl === "string") {
@@ -918,7 +1006,7 @@
         }
 
         if (!dataUrl || !dataUrl.startsWith("data:image")) {
-          showToast(currentLang === "kk" ? "Сурет әлі дайын емес, қайта басыңыз" : "Изображение ещё готовится, нажмите снова");
+          showToast(lang === "kk" ? "Сурет әлі дайын емес, қайта басыңыз" : "Изображение ещё готовится, нажмите снова");
           return;
         }
 
@@ -929,13 +1017,15 @@
         link.click();
         document.body.removeChild(link);
 
-        showToast(currentLang === "kk" ? `✅ ${fileName} жүктелді!` : `✅ ${fileName} загружен!`);
+        showToast(lang === "kk" ? `✅ ${fileName} жүктелді!` : `✅ ${fileName} загружен!`);
       } catch (err) {
-        showToast(currentLang === "kk" ? "Жүктеу кезінде қате орын алды" : "Ошибка при загрузке");
+        showToast(lang === "kk" ? "Жүктеу кезінде қате орын алды" : "Ошибка при загрузке");
       }
     }
 
     function applyTranslations() {
+      const lang = getActiveLang();
+      document.documentElement.lang = lang;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         const val = t(key);
@@ -949,9 +1039,10 @@
         const key = el.getAttribute("data-i18n-placeholder");
         el.setAttribute("placeholder", t(key));
       });
-      document.getElementById("langToggleBtn").textContent = currentLang === "kk" ? "РУС" : "ҚАЗ";
+      document.getElementById("langToggleBtn").textContent = lang === "kk" ? "РУС" : "ҚАЗ";
       updateHeaderRoleAndId();
       renderBoxStateToUI();
+      renderCourierReceiptsList();
     }
 
     function updateClock() {
@@ -962,31 +1053,47 @@
     updateClock();
 
     const themeToggleBtn = document.getElementById("themeToggleBtn");
-    function setTheme(isDark) {
+    function applyThemeForCurrentRole() {
+      const mode = currentViewMode === "courier" ? courierTheme : ownerTheme;
+      const isDark = mode !== "light";
       if (isDark) {
         document.documentElement.classList.add("dark");
         themeToggleBtn.textContent = "☀️";
-        localStorage.setItem("as_theme", "dark");
       } else {
         document.documentElement.classList.remove("dark");
         themeToggleBtn.textContent = "🌙";
-        localStorage.setItem("as_theme", "light");
       }
     }
-    setTheme(localStorage.getItem("as_theme") !== "light");
+    applyThemeForCurrentRole();
+
     themeToggleBtn.addEventListener("click", () => {
-      setTheme(!document.documentElement.classList.contains("dark"));
+      const isCurrentlyDark = document.documentElement.classList.contains("dark");
+      const nextTheme = isCurrentlyDark ? "light" : "dark";
+      if (currentViewMode === "courier") {
+        courierTheme = nextTheme;
+        localStorage.setItem("as_theme_courier", nextTheme);
+      } else {
+        ownerTheme = nextTheme;
+        localStorage.setItem("as_theme_owner", nextTheme);
+      }
+      applyThemeForCurrentRole();
     });
 
     document.getElementById("langToggleBtn").addEventListener("click", () => {
-      currentLang = currentLang === "kk" ? "ru" : "kk";
-      localStorage.setItem("as_lang", currentLang);
+      if (currentViewMode === "courier") {
+        courierLang = courierLang === "kk" ? "ru" : "kk";
+        localStorage.setItem("as_lang_courier", courierLang);
+      } else {
+        ownerLang = ownerLang === "kk" ? "ru" : "kk";
+        localStorage.setItem("as_lang_owner", ownerLang);
+      }
       applyTranslations();
     });
 
     async function fetchBoxFromCloud() {
       const dot = document.getElementById("cloudStatusDot");
       const statusTxt = document.getElementById("cloudStatusText");
+      const lang = getActiveLang();
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json?t=${Date.now()}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1017,26 +1124,33 @@
             if (activeCourierOrderInfo) {
               const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
               const dateStr = new Date().toLocaleDateString("ru-RU");
+              const timeFull = `${dateStr} ${nowStr}`;
               lastAcceptedReceipt = {
+                id: "rcp_" + Date.now(),
                 orderNumber: activeCourierOrderInfo.orderNumber,
-                time: `${dateStr} ${nowStr}`
+                address: boxState.address || "",
+                boxId: activeBoxId,
+                time: timeFull
               };
+              saveCourierReceipt(lastAcceptedReceipt);
+              renderCourierReceiptsList();
+
               const logLabel = `✅ Сәлемдеме салынды, жәшік жабылды: №${activeCourierOrderInfo.orderNumber}${activeCourierOrderInfo.note ? ` (${activeCourierOrderInfo.note})` : ""}`;
               activeCourierOrderInfo = null;
               await appendHistoryLog(logLabel);
-              showToast(currentLang === "kk"
-                ? "✅ Сәлемдеме салынды, жәшік жабылды!"
-                : "✅ Посылка вложена, ящик закрыт!");
+              showToast(getActiveLang() === "kk"
+                ? "✅ Сәлемдеме салынды, жәшік жабылды! Түбіртек сақталды."
+                : "✅ Посылка вложена, ящик закрыт! Чек сохранён.");
             }
           }
         }
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 dot-pulse shrink-0";
-        statusTxt.textContent = currentLang === "kk" ? "AS Cloud қосылған" : "AS Cloud подключен";
+        statusTxt.textContent = getActiveLang() === "kk" ? "AS Cloud қосылған" : "AS Cloud подключен";
         updateHeaderRoleAndId();
         renderBoxStateToUI();
       } catch (err) {
         dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 dot-pulse shrink-0";
-        statusTxt.textContent = currentLang === "kk" ? "Офлайн режим (Желі жоқ)" : "Офлайн режим (Нет сети)";
+        statusTxt.textContent = lang === "kk" ? "Офлайн режим (Желі жоқ)" : "Офлайн режим (Нет сети)";
       }
     }
 
@@ -1115,6 +1229,42 @@
       }
     }
 
+    function renderCourierReceiptsList() {
+      const receipts = getCourierSavedReceipts();
+      const countBadge = document.getElementById("courierReceiptsCountBadge");
+      const listEl = document.getElementById("courierReceiptsList");
+      if (countBadge) countBadge.textContent = String(receipts.length);
+      if (!listEl) return;
+
+      if (receipts.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">${t("courierNoReceipts")}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = receipts.map(r => `
+        <div class="rounded-2xl p-3 bg-emerald-50/90 dark:bg-emerald-950/45 border border-emerald-300 dark:border-emerald-700/60 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-900 dark:text-white">№ ${escapeHtml(r.orderNumber || "—")}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(r.time || "")}</span>
+              <button type="button" onclick="removeSingleCourierReceipt('${escapeHtml(r.id)}')" class="w-6 h-6 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/80 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-400 text-[11px] font-bold flex items-center justify-center">✕</button>
+            </div>
+          </div>
+          <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">
+            📍 ${escapeHtml(r.address || t("addressNotSet"))}
+          </div>
+          <div class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+            ${t("courierAcceptedSensorProof")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.removeSingleCourierReceipt = function(receiptId) {
+      deleteCourierReceiptById(receiptId);
+      renderCourierReceiptsList();
+    };
+
     function renderBoxStateToUI() {
       const addrText = boxState.address ? boxState.address : t("addressNotSet");
       document.getElementById("courierAddressValue").textContent = addrText;
@@ -1144,7 +1294,7 @@
         courierPlaceBanner.classList.add("hidden");
       }
 
-      // Қабылданған тапсырыс нөмірі мен уақыты + датчик дәлелі
+      // Қабылданған тапсырыс нөмірі мен уақыты + датчик дәлелі (тек дәл қазіргі сессияда расталса)
       if (courierSessionState === "accepted" && lastAcceptedReceipt) {
         courierAcceptedBox.classList.remove("hidden");
         document.getElementById("courierAcceptedOrderNum").textContent = `№ ${lastAcceptedReceipt.orderNumber}`;
@@ -1184,7 +1334,7 @@
         orderDeliveryBadge.className = "inline-flex items-center px-4 py-2 rounded-2xl text-[13px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700/60 shadow-sm";
       }
 
-      // ИЕСІ: Есік датчигі (геркон IO47) индикаторы
+      // ИЕСІ: Есік датчигі (IO19) индикаторы
       const doorBadge = document.getElementById("ownerDoorStatusBadge");
       if (boxState.doorClosed) {
         doorBadge.textContent = t("doorClosed");
@@ -1194,14 +1344,15 @@
         doorBadge.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-400 dark:bg-amber-950/90 dark:text-amber-400 dark:border-amber-500/70 shadow-sm shrink-0 whitespace-nowrap select-none";
       }
 
-      // ИЕСІ: Ультрадыбыстық датчик (IO38/IO39) индикаторы (батырма емес, тек датчик көрсеткіші)
+      // ИЕСІ: Ультрадыбыстық датчик (IO38/IO20) индикаторы
       const sensorCard = document.getElementById("ownerBoxSensorCard");
       const innerDesc = document.getElementById("ownerInnerBoxDesc");
       const distLabel = document.getElementById("ownerSensorDistanceLabel");
       const sensorStatusBadge = document.getElementById("ownerBoxSensorStatusBadge");
+      const lang = getActiveLang();
 
       if (boxState.sensorDistance !== null && boxState.sensorDistance !== undefined) {
-        distLabel.textContent = currentLang === "kk"
+        distLabel.textContent = lang === "kk"
           ? `Датчик өлшемі: ${boxState.sensorDistance} см`
           : `Показание датчика: ${boxState.sensorDistance} см`;
       } else {
@@ -1245,7 +1396,7 @@
         photoImg.src = boxState.lastPhoto;
         photoImg.classList.remove("hidden");
         photoPlaceholder.classList.add("hidden");
-        photoCaption.textContent = boxState.lastPhotoInfo || (currentLang === "kk" ? "Камерадан түсірілген дәлел сурет" : "Фото-факт с камеры");
+        photoCaption.textContent = boxState.lastPhotoInfo || (lang === "kk" ? "Камерадан түсірілген дәлел сурет" : "Фото-факт с камеры");
       } else {
         photoImg.classList.add("hidden");
         photoPlaceholder.classList.remove("hidden");
@@ -1273,6 +1424,9 @@
     function updateViewModeUI() {
       const headerCourierBadge = document.getElementById("headerCourierBoxStatusBadge");
       if (currentViewMode === "courier") {
+        courierSessionState = "idle";
+        lastAcceptedReceipt = null;
+        isCourierFocusMode = false;
         courierView.classList.remove("hidden");
         ownerView.classList.add("hidden");
         topSettingsBtn.classList.add("hidden");
@@ -1283,9 +1437,27 @@
         topSettingsBtn.classList.remove("hidden");
         headerCourierBadge.classList.add("hidden");
       }
-      updateHeaderRoleAndId();
-      renderBoxStateToUI();
+      applyThemeForCurrentRole();
+      applyTranslations();
     }
+
+    // Курьер түбіртектері модалы
+    const courierReceiptsModal = document.getElementById("courierReceiptsModal");
+    document.getElementById("openCourierReceiptsBtn").addEventListener("click", () => {
+      renderCourierReceiptsList();
+      courierReceiptsModal.classList.remove("hidden");
+    });
+    document.getElementById("closeCourierReceiptsBtn").addEventListener("click", () => {
+      courierReceiptsModal.classList.add("hidden");
+    });
+    document.getElementById("closeCourierReceiptsBottomBtn").addEventListener("click", () => {
+      courierReceiptsModal.classList.add("hidden");
+    });
+    document.getElementById("clearAllCourierReceiptsBtn").addEventListener("click", () => {
+      clearAllCourierReceipts();
+      renderCourierReceiptsList();
+      showToast(getActiveLang() === "kk" ? "Түбіртектер өшірілді" : "Чеки удалены");
+    });
 
     let touchStartX = 0;
     let touchStartY = 0;
@@ -1299,7 +1471,8 @@
       if (hasCourierQrParam) return;
       if (currentViewMode === "courier" && isCourierFocusMode) return;
       if (e.changedTouches.length !== 1) return;
-      const anyModalOpen = !document.getElementById("ownerRegisterModal").classList.contains("hidden") ||
+      const anyModalOpen = !document.getElementById("courierReceiptsModal").classList.contains("hidden") ||
+        !document.getElementById("ownerRegisterModal").classList.contains("hidden") ||
         !document.getElementById("ownerLoginModal").classList.contains("hidden") ||
         !document.getElementById("forgotPinModal").classList.contains("hidden") ||
         !document.getElementById("ownerSettingsModal").classList.contains("hidden") ||
@@ -1377,17 +1550,18 @@
       const enteredBoxId = document.getElementById("regBoxIdInput").value.trim();
       const enteredAddress = document.getElementById("regAddressInput").value.trim();
       const enteredPin = document.getElementById("regProfilePinInput").value.trim();
+      const lang = getActiveLang();
 
       if (!enteredBoxId) {
-        showToast(currentLang === "kk" ? "Құрылғы ID жазыңыз!" : "Введите ID устройства!");
+        showToast(lang === "kk" ? "Құрылғы ID жазыңыз!" : "Введите ID устройства!");
         return;
       }
       if (!enteredAddress) {
-        showToast(currentLang === "kk" ? "Мекенжайды жазыңыз!" : "Введите адрес!");
+        showToast(lang === "kk" ? "Мекенжайды жазыңыз!" : "Введите адрес!");
         return;
       }
       if (enteredPin.length < 4) {
-        showToast(currentLang === "kk" ? "Құпия сөз кемінде 4 таңба болуы керек!" : "Пароль должен быть не менее 4 символов!");
+        showToast(lang === "kk" ? "Құпия сөз кемінде 4 таңба болуы керек!" : "Пароль должен быть не менее 4 символов!");
         return;
       }
 
@@ -1396,7 +1570,7 @@
         if (checkRes.ok) {
           const existingData = await checkRes.json();
           if (existingData && existingData.isClaimed) {
-            showToast(currentLang === "kk"
+            showToast(lang === "kk"
               ? "❌ Бұл құрылғы ID басқа иесіне тіркелген! Алдымен босату керек."
               : "❌ Этот ID устройства уже зарегистрирован! Сначала освободите ящик.");
             return;
@@ -1418,15 +1592,16 @@
       ownerRegisterModal.classList.add("hidden");
       updateHeaderRoleAndId();
       renderBoxStateToUI();
-      showToast(currentLang === "kk"
+      showToast(lang === "kk"
         ? "✅ Тіркелді! Енді «Баптау» бөлімінен үй Wi-Fi желісін қосыңыз."
         : "✅ Зарегистрировано! Теперь подключите домашний Wi-Fi в «Настройках».");
     });
 
     document.getElementById("submitOwnerLoginBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       if (Date.now() < loginLockedUntil) {
         const secLeft = Math.ceil((loginLockedUntil - Date.now()) / 1000);
-        showToast(currentLang === "kk" ? `⏳ Қауіпсіздік бұғаты: ${secLeft} сек күтіңіз` : `⏳ Блокировка: подождите ${secLeft} сек`);
+        showToast(lang === "kk" ? `⏳ Қауіпсіздік бұғаты: ${secLeft} сек күтіңіз` : `⏳ Блокировка: подождите ${secLeft} сек`);
         return;
       }
 
@@ -1446,9 +1621,9 @@
           loginLockedUntil = Date.now() + 180000;
           loginFailCount = 0;
           await appendHistoryLog("⚠️ Профильге қате құпия сөзбен 5 рет кіру әрекеті");
-          showToast(currentLang === "kk" ? "🔒 Қауіпсіздік: 3 минутқа бұғатталды!" : "🔒 Заблокировано на 3 минуты!");
+          showToast(lang === "kk" ? "🔒 Қауіпсіздік: 3 минутқа бұғатталды!" : "🔒 Заблокировано на 3 минуты!");
         } else {
-          showToast(currentLang === "kk" ? "❌ Құпия сөз қате!" : "❌ Неверный пароль!");
+          showToast(lang === "kk" ? "❌ Құпия сөз қате!" : "❌ Неверный пароль!");
         }
         return;
       }
@@ -1459,7 +1634,7 @@
       ownerLoginModal.classList.add("hidden");
       updateHeaderRoleAndId();
       renderBoxStateToUI();
-      showToast(currentLang === "kk" ? "✅ Қош келдіңіз!" : "✅ Добро пожаловать!");
+      showToast(lang === "kk" ? "✅ Қош келдіңіз!" : "✅ Добро пожаловать!");
     });
 
     document.getElementById("openForgotPinModalBtn").addEventListener("click", () => {
@@ -1474,9 +1649,10 @@
     });
 
     document.getElementById("submitRecoverPinBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       if (Date.now() < recoverLockedUntil) {
         const secLeft = Math.ceil((recoverLockedUntil - Date.now()) / 1000);
-        showToast(currentLang === "kk" ? `⏳ Қауіпсіздік бұғаты: ${secLeft} сек күтіңіз` : `⏳ Блокировка: подождите ${secLeft} сек`);
+        showToast(lang === "kk" ? `⏳ Қауіпсіздік бұғаты: ${secLeft} сек күтіңіз` : `⏳ Блокировка: подождите ${secLeft} сек`);
         return;
       }
 
@@ -1489,15 +1665,15 @@
           recoverLockedUntil = Date.now() + 300000;
           recoverFailCount = 0;
           await appendHistoryLog("⚠️ Құпия сөзді қалпына келтіруде қате ID терілді");
-          showToast(currentLang === "kk" ? "🔒 3 рет қате ID терілді! 5 минутқа бұғатталды." : "🔒 3 неверные попытки! Заблокировано на 5 мин.");
+          showToast(lang === "kk" ? "🔒 3 рет қате ID терілді! 5 минутқа бұғатталды." : "🔒 3 неверные попытки! Заблокировано на 5 мин.");
         } else {
-          showToast(currentLang === "kk" ? "❌ Құрылғы ID сәйкес келмеді!" : "❌ ID устройства не совпадает!");
+          showToast(lang === "kk" ? "❌ Құрылғы ID сәйкес келмеді!" : "❌ ID устройства не совпадает!");
         }
         return;
       }
 
       if (newPin.length < 4) {
-        showToast(currentLang === "kk" ? "Жаңа құпия сөз кемінде 4 таңба болуы керек!" : "Новый пароль должен быть не менее 4 символов!");
+        showToast(lang === "kk" ? "Жаңа құпия сөз кемінде 4 таңба болуы керек!" : "Новый пароль должен быть не менее 4 символов!");
         return;
       }
 
@@ -1507,7 +1683,7 @@
       isOwnerAuthenticated = true;
       sessionStorage.setItem("as_owner_auth_" + activeBoxId, "true");
       forgotPinModal.classList.add("hidden");
-      showToast(currentLang === "kk" ? "✅ Жаңа құпия сөз сақталды!" : "✅ Новый пароль сохранён!");
+      showToast(lang === "kk" ? "✅ Жаңа құпия сөз сақталды!" : "✅ Новый пароль сохранён!");
     });
 
     const courierOrderInputEl = document.getElementById("courierOrderInput");
@@ -1529,8 +1705,9 @@
     });
 
     document.getElementById("courierUnlockBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       if (boxState.isOccupied) {
-        showToast(currentLang === "kk"
+        showToast(lang === "kk"
           ? "⛔ Жәшік бос емес! Ішінде басқа сәлемдеме бар, иесі алғанша салынбайды."
           : "⛔ Ящик занят! Внутри уже есть посылка, новый заказ не принимается.");
         return;
@@ -1538,7 +1715,7 @@
 
       const rawCode = document.getElementById("courierOrderInput").value.trim().toUpperCase();
       if (!rawCode) {
-        showToast(currentLang === "kk" ? "Тапсырыс нөмірін енгізіңіз!" : "Введите номер заказа!");
+        showToast(lang === "kk" ? "Тапсырыс нөмірін енгізіңіз!" : "Введите номер заказа!");
         return;
       }
 
@@ -1550,7 +1727,7 @@
           if (liveData && liveData.isOccupied) {
             boxState.isOccupied = true;
             renderBoxStateToUI();
-            showToast(currentLang === "kk"
+            showToast(lang === "kk"
               ? "⛔ Жәшік бос емес! Ішінде басқа сәлемдеме бар, иесі алғанша салынбайды."
               : "⛔ Ящик занят! Внутри уже есть посылка, новый заказ не принимается.");
             return;
@@ -1569,7 +1746,7 @@
       });
 
       if (!matched) {
-        showToast(currentLang === "kk" ? "❌ Мұндай белсенді тапсырыс табылмады!" : "❌ Активный заказ не найден!");
+        showToast(lang === "kk" ? "❌ Мұндай белсенді тапсырыс табылмады!" : "❌ Активный заказ не найден!");
         return;
       }
 
@@ -1580,7 +1757,6 @@
         body: JSON.stringify({ used: true })
       });
 
-      // Тек құлыпты ашу бұйрығы беріледі; isOccupied пен doorClosed күйін тақтадағы нақты датчиктер анықтайды!
       courierSessionState = "unlocked_waiting_drop";
       isCourierFocusMode = true;
       lastAcceptedReceipt = null;
@@ -1596,7 +1772,7 @@
       });
 
       document.getElementById("courierOrderInput").value = "";
-      showToast(currentLang === "kk"
+      showToast(lang === "kk"
         ? "🔓 Жәшік ашылды! Затты салып, жәшікті жабыңыз."
         : "🔓 Ящик открыт! Вложите заказ и закройте ящик.");
     });
@@ -1611,6 +1787,7 @@
     });
 
     document.getElementById("confirmUnlockProceedBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       confirmUnlockModal.classList.add("hidden");
       await appendHistoryLog("🔓 Иесі жәшікті қашықтан ашты");
       await patchBoxCloud({
@@ -1618,15 +1795,16 @@
         openByOwner: true,
         lastActivity: "Иесі қашықтан ашты"
       });
-      showToast(currentLang === "kk" ? "🔓 Жәшікті ашу бұйрығы жіберілді!" : "🔓 Команда открытия отправлена!");
+      showToast(lang === "kk" ? "🔓 Жәшікті ашу бұйрығы жіберілді!" : "🔓 Команда открытия отправлена!");
       fetchBoxFromCloud();
     });
 
     document.getElementById("addOrderBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       const code = document.getElementById("newOrderCodeInput").value.trim().toUpperCase();
       const note = document.getElementById("newOrderNoteInput").value.trim();
       if (!code) {
-        showToast(currentLang === "kk" ? "Тапсырыс нөмірін жазыңыз!" : "Введите номер заказа!");
+        showToast(lang === "kk" ? "Тапсырыс нөмірін жазыңыз!" : "Введите номер заказа!");
         return;
       }
 
@@ -1638,7 +1816,7 @@
 
       document.getElementById("newOrderCodeInput").value = "";
       document.getElementById("newOrderNoteInput").value = "";
-      showToast(currentLang === "kk" ? "✅ Тапсырыс қосылды!" : "✅ Заказ добавлен!");
+      showToast(lang === "kk" ? "✅ Тапсырыс қосылды!" : "✅ Заказ добавлен!");
       fetchBoxFromCloud();
     });
 
@@ -1650,18 +1828,20 @@
     };
 
     document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}/accessLogs.json`, {
         method: "DELETE"
       });
       boxState.accessLogs = {};
       saveLocalCachedBox(activeBoxId, boxState);
       renderBoxStateToUI();
-      showToast(currentLang === "kk" ? "Тарих журналы тазаланды" : "Журнал истории очищен");
+      showToast(lang === "kk" ? "Тарих журналы тазаланды" : "Журнал истории очищен");
     });
 
     document.getElementById("requestCapturePhotoBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       await patchBoxCloud({ capturePhotoCmd: true });
-      showToast(currentLang === "kk" ? "📷 Камераға түсіру сұранысы жіберілді (3-4 сек)..." : "📷 Запрос на снимок отправлен (3-4 сек)...");
+      showToast(lang === "kk" ? "📷 Камераға түсіру сұранысы жіберілді (3-4 сек)..." : "📷 Запрос на снимок отправлен (3-4 сек)...");
     });
 
     const ownerSettingsModal = document.getElementById("ownerSettingsModal");
@@ -1698,6 +1878,7 @@
     });
 
     document.getElementById("confirmResetProceedBtn").addEventListener("click", async () => {
+      const lang = getActiveLang();
       confirmResetModal.classList.add("hidden");
       await fetch(`${FIREBASE_DB_URL}/boxes/${encodeURIComponent(activeBoxId)}.json`, {
         method: "PUT",
@@ -1721,6 +1902,7 @@
       isOwnerAuthenticated = false;
       courierSessionState = "idle";
       activeCourierOrderInfo = null;
+      lastAcceptedReceipt = null;
       boxState = {
         address: "",
         ownerPin: "",
@@ -1737,7 +1919,7 @@
       ownerSettingsModal.classList.add("hidden");
       updateHeaderRoleAndId();
       renderBoxStateToUI();
-      showToast(currentLang === "kk" ? "✅ Барлық тіркеу деректері өшірілді, жәшік босатылды!" : "✅ Все данные удалены, ящик освобождён!");
+      showToast(lang === "kk" ? "✅ Барлық тіркеу деректері өшірілді, жәшік босатылды!" : "✅ Все данные удалены, ящик освобождён!");
     });
 
     document.getElementById("backToHomeFromSettingsBtn").addEventListener("click", () => {
@@ -2099,7 +2281,6 @@
       downloadImageRobust(imgEl, `AS_Passport_${boxId}.png`);
     });
 
-    applyTranslations();
     updateViewModeUI();
     fetchBoxFromCloud().then(() => {
       if (currentViewMode === "owner" && !isOwnerAuthenticated) {
