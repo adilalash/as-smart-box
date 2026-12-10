@@ -78,16 +78,6 @@
         </div>
       </div>
 
-      <!-- Курьер режимінде AS smart box жазуының астындағы жіңішке, бір жолды «Мекенжай: ...» терезесі -->
-      <div id="headerCourierAddressBox" class="hidden bg-slate-100 dark:bg-[#131926] rounded-xl px-3 py-1.5 border border-slate-300 dark:border-slate-700/80 flex items-center gap-1.5 min-w-0">
-        <span data-i18n="deliveryAddressLabel" class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">
-          Мекенжай:
-        </span>
-        <span id="courierAddressValue" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-          Мекенжай көрсетілмеген
-        </span>
-      </div>
-
       <!-- Екінші қатар: Рөл/Мекенжай + Баптау (иесі) НЕМЕСЕ Жәшік бос (курьер) -->
       <div class="flex items-center justify-between gap-2">
         <div id="roleStatusPill" class="flex-1 min-w-0 bg-slate-100 dark:bg-[#131926] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/80 flex items-center gap-2">
@@ -121,8 +111,17 @@
     <!-- 2. КУРЬЕР БЕТІ (COURIER VIEW) -->
     <!-- ===================================================================== -->
     <main id="courierView" class="hidden flex flex-col gap-3.5">
-      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-        <div class="flex flex-col gap-2.5">
+      <!-- Жәшік бос болмаған кездегі қауіпсіздік ескерту жолағы (Сәлемдеме салу терезесінің үстінде) -->
+      <div id="courierOccupiedWarningBanner" class="hidden rounded-2xl p-3.5 bg-rose-100 border border-rose-300 text-rose-900 dark:bg-rose-950/80 dark:border-rose-700/70 dark:text-rose-200 text-xs font-bold leading-relaxed flex items-start gap-2.5 shadow-sm">
+        <span class="text-base shrink-0 mt-0.5">⛔</span>
+        <div class="flex flex-col gap-0.5">
+          <div data-i18n="courierBoxOccupiedLine1" class="font-extrabold">Жәшікте сәлемдеме бар!</div>
+          <div data-i18n="courierBoxOccupiedLine2" class="font-semibold opacity-95">Босатпайынша тапсырыс қабылдамайды!</div>
+        </div>
+      </div>
+
+      <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-col gap-2">
           <div class="flex items-center gap-2.5">
             <span class="text-2xl shrink-0">📦</span>
             <h2 data-i18n="courierTitle" class="text-lg sm:text-xl font-extrabold leading-tight whitespace-nowrap text-slate-900 dark:text-white">
@@ -130,10 +129,29 @@
             </h2>
           </div>
 
-          <div>
+          <!-- Мекенжай терезесі: Сәлемдеме салу сөзінің дәл астында (скриншот дәлелі үшін) -->
+          <div class="bg-slate-100 dark:bg-[#131926] rounded-xl px-3 py-2 border border-slate-300 dark:border-slate-700/80 flex items-center gap-1.5 min-w-0">
+            <span class="text-xs shrink-0">📍</span>
+            <span id="courierAddressValue" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+              Мекенжай көрсетілмеген
+            </span>
+          </div>
+
+          <div class="pt-0.5">
             <span id="courierOrderDeliveryBadge" class="inline-flex items-center px-4 py-2 rounded-2xl text-[13px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700/60 shadow-sm">
               Тапсырыс күйі: Күтілуде
             </span>
+          </div>
+        </div>
+
+        <!-- Қабылданған тапсырыс дәлел блогы (Қабылданды күйіне өткенде ғана көрінеді) -->
+        <div id="courierAcceptedReceiptBox" class="hidden rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-400 text-emerald-950 dark:bg-emerald-950/75 dark:border-emerald-500/70 dark:text-emerald-100 flex flex-col gap-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2 text-xs font-extrabold border-b border-emerald-200 dark:border-emerald-800/70 pb-2">
+            <span id="courierAcceptedOrderNum" class="tracking-wide">№ —</span>
+            <span id="courierAcceptedTime" class="font-mono text-[11px] opacity-90">--.--.---- --:--</span>
+          </div>
+          <div data-i18n="courierAcceptedSensorProof" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+            ✅ Сәлемдеме салынды · 🚪 Жәшік жабылды
           </div>
         </div>
 
@@ -141,18 +159,12 @@
         <div id="courierPlaceAndCloseBanner" class="hidden rounded-2xl p-3.5 bg-sky-100 border-2 border-sky-400 text-sky-950 dark:bg-sky-950/80 dark:border-sky-500/70 dark:text-sky-100 text-xs font-extrabold leading-relaxed flex flex-col gap-1.5 shadow-md">
           <div class="flex items-center gap-2 text-sm">
             <span>📢</span>
-            <span data-i18n="courierStepInstructionTitle">Тапсырысты салыңыз, одан кейін есікті жабыңыз!</span>
+            <span data-i18n="courierStepInstructionTitle">Затты салып, жәшікті жабыңыз!</span>
           </div>
-          <div class="text-[11px] font-semibold opacity-90 flex items-center gap-3 pt-0.5">
+          <div class="text-[11px] font-semibold opacity-95 flex flex-col gap-0.5 pt-0.5">
             <span id="courierLiveParcelCheck">⏳ Зат салынуы күтілуде...</span>
-            <span id="courierLiveDoorCheck">🚪 Есік жабылуы күтілуде...</span>
+            <span id="courierLiveDoorCheck">🚪 Жәшік жабылуы күтілуде...</span>
           </div>
-        </div>
-
-        <!-- Жәшік бос болмаған кездегі қауіпсіздік ескерту жолағы -->
-        <div id="courierOccupiedWarningBanner" class="hidden rounded-2xl p-3 bg-rose-100 border border-rose-300 text-rose-900 dark:bg-rose-950/70 dark:border-rose-700/70 dark:text-rose-200 text-xs font-bold leading-relaxed flex items-start gap-2">
-          <span class="text-base shrink-0">⛔</span>
-          <span data-i18n="courierBoxOccupiedWarn">Жәшік бос емес! Ішінде басқа сәлемдеме бар — иесі алғанша жаңа тапсырыс салынбайды.</span>
         </div>
 
         <div class="flex flex-col gap-2">
@@ -175,7 +187,7 @@
         </button>
 
         <p data-i18n="courierOneTimeWarn" class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">
-          Бір тапсырысқа бір-ақ рет рұқсат!
+          Бір тапсырысқа бір-ақ рет ашылады!
         </p>
       </section>
     </main>
@@ -687,7 +699,8 @@
     // Курьер сессиясы: "idle" -> "unlocked_waiting_drop" -> "accepted"
     let courierSessionState = "idle";
     let activeCourierOrderInfo = null;
-
+    let lastAcceptedReceipt = null;
+    let isCourierFocusMode = false;
     let logoTapCount = 0;
     let logoTapTimer = null;
 
@@ -731,23 +744,25 @@
         roleOwnerDefault: "Құрылғы иесі",
         btnSettings: "Баптау",
         courierTitle: "Сәлемдемені салу",
-        courierStepInstructionTitle: "Тапсырысты салыңыз, одан кейін есікті жабыңыз!",
+        courierStepInstructionTitle: "Затты салып, жәшікті жабыңыз!",
         courierParcelDetectedOk: "✅ Сәлемдеме салынды",
         courierParcelWaiting: "⏳ Зат салынуы күтілуде...",
-        courierDoorClosedOk: "✅ Есік жабылды",
-        courierDoorWaiting: "🚪 Есік жабылуы күтілуде...",
-        courierBoxOccupiedWarn: "Жәшік бос емес! Ішінде басқа сәлемдеме бар — иесі алғанша жаңа тапсырыс салынбайды.",
+        courierDoorClosedOk: "✅ Жәшік жабылды",
+        courierDoorWaiting: "🚪 Жәшік жабылуы күтілуде...",
+        courierAcceptedSensorProof: "✅ Сәлемдеме салынды · 🚪 Жәшік жабылды",
+        courierBoxOccupiedLine1: "Жәшікте сәлемдеме бар!",
+        courierBoxOccupiedLine2: "Босатпайынша тапсырыс қабылдамайды!",
         deliveryAddressLabel: "Мекенжай:",
         addressNotSet: "Мекенжай көрсетілмеген",
         courierInputLabel: "Тапсырыс нөмірін немесе соңғы 5 санын енгізіңіз:",
         courierInputPlaceholder: "Мыс: 48291045",
         courierUnlockBtn: "Тексеру және жәшікті ашу",
-        courierOneTimeWarn: "Бір тапсырысқа бір-ақ рет рұқсат!",
+        courierOneTimeWarn: "Бір тапсырысқа бір-ақ рет ашылады!",
         orderStatusWaiting: "Тапсырыс күйі: Күтілуде",
         orderStatusAccepted: "Тапсырыс күйі: Қабылданды",
         remoteControlTitle: "Қашықтан\nбақылау",
-        doorClosed: "Есік жабық",
-        doorOpen: "Есік ашық",
+        doorClosed: "Жабық тұр",
+        doorOpen: "Ашық тұр",
         boxEmpty: "Жәшік бос",
         boxFull: "Жәшік бос емес",
         boxEmptyDesc: "Жәшік ішінде сәлемдеме жоқ, курьерге дайын",
@@ -806,12 +821,14 @@
         roleOwnerDefault: "Владелец устройства",
         btnSettings: "Настройки",
         courierTitle: "Вложить посылку",
-        courierStepInstructionTitle: "Вложите заказ, затем закройте дверцу!",
-        courierParcelDetectedOk: "✅ Посылка обнаружена",
+        courierStepInstructionTitle: "Вложите заказ и закройте ящик!",
+        courierParcelDetectedOk: "✅ Посылка вложена",
         courierParcelWaiting: "⏳ Ожидание вложения...",
-        courierDoorClosedOk: "✅ Дверца закрыта",
-        courierDoorWaiting: "🚪 Ожидание закрытия дверцы...",
-        courierBoxOccupiedWarn: "Ящик занят! Внутри уже есть посылка — новый заказ не принимается, пока владелец не заберёт её.",
+        courierDoorClosedOk: "✅ Ящик закрыт",
+        courierDoorWaiting: "🚪 Ожидание закрытия ящика...",
+        courierAcceptedSensorProof: "✅ Посылка вложена · 🚪 Ящик закрыт",
+        courierBoxOccupiedLine1: "В ящике есть посылка!",
+        courierBoxOccupiedLine2: "Пока не освободят, заказы не принимаются!",
         deliveryAddressLabel: "Адрес:",
         addressNotSet: "Адрес не указан",
         courierInputLabel: "Введите номер заказа или последние 5 цифр:",
@@ -821,8 +838,8 @@
         orderStatusWaiting: "Статус заказа: Ожидается",
         orderStatusAccepted: "Статус заказа: Принят",
         remoteControlTitle: "Удалённый\nконтроль",
-        doorClosed: "Дверь закрыта",
-        doorOpen: "Дверь открыта",
+        doorClosed: "Закрыто",
+        doorOpen: "Открыто",
         boxEmpty: "Ящик свободен",
         boxFull: "Ящик занят",
         boxEmptyDesc: "Внутри посылок нет, ящик готов для курьера",
@@ -996,13 +1013,20 @@
           // ҚАУІПСІЗДІК: Тек нақты зат салынғаны (isOccupied == true) ЖӘНЕ есік жабылғаны (doorClosed == true) расталғанда ғана "Қабылданды" болады!
           if (courierSessionState === "unlocked_waiting_drop" && nextIsOccupied && nextDoorClosed) {
             courierSessionState = "accepted";
+            isCourierFocusMode = false;
             if (activeCourierOrderInfo) {
-              const logLabel = `✅ Курьер салды және есікті жапты: №${activeCourierOrderInfo.orderNumber}${activeCourierOrderInfo.note ? ` (${activeCourierOrderInfo.note})` : ""}`;
+              const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              const dateStr = new Date().toLocaleDateString("ru-RU");
+              lastAcceptedReceipt = {
+                orderNumber: activeCourierOrderInfo.orderNumber,
+                time: `${dateStr} ${nowStr}`
+              };
+              const logLabel = `✅ Сәлемдеме салынды, жәшік жабылды: №${activeCourierOrderInfo.orderNumber}${activeCourierOrderInfo.note ? ` (${activeCourierOrderInfo.note})` : ""}`;
               activeCourierOrderInfo = null;
               await appendHistoryLog(logLabel);
               showToast(currentLang === "kk"
-                ? "✅ Сәлемдеме салынып, есік жабылды — Тапсырыс қабылданды!"
-                : "✅ Посылка вложена, дверца закрыта — Заказ принят!");
+                ? "✅ Сәлемдеме салынды, жәшік жабылды!"
+                : "✅ Посылка вложена, ящик закрыт!");
             }
           }
         }
@@ -1065,21 +1089,18 @@
     function updateHeaderRoleAndId() {
       const headerBoxIdRow = document.getElementById("headerBoxIdRow");
       const headerBoxId = document.getElementById("headerBoxId");
-      const headerCourierAddressBox = document.getElementById("headerCourierAddressBox");
       const roleStatusPill = document.getElementById("roleStatusPill");
       const activeRoleIcon = document.getElementById("activeRoleIcon");
       const activeRoleBadgeText = document.getElementById("activeRoleBadgeText");
 
       if (currentViewMode === "courier") {
         headerBoxIdRow.classList.add("hidden");
-        headerCourierAddressBox.classList.remove("hidden");
         roleStatusPill.className = "bg-slate-100 dark:bg-[#131926] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/80 inline-flex items-center gap-2 min-w-0";
         activeRoleIcon.innerHTML = COURIER_WITH_BOX_SVG;
         activeRoleBadgeText.className = "text-xs font-extrabold tracking-wide text-slate-900 dark:text-white whitespace-nowrap";
         activeRoleBadgeText.textContent = t("roleCourierEntered");
       } else {
         headerBoxIdRow.classList.remove("hidden");
-        headerCourierAddressBox.classList.add("hidden");
         headerBoxId.textContent = boxState.isClaimed ? activeBoxId : "—";
         roleStatusPill.className = "flex-1 min-w-0 bg-slate-100 dark:bg-[#131926] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/80 flex items-center gap-2";
         activeRoleBadgeText.className = "text-xs font-extrabold tracking-wide text-slate-900 dark:text-white leading-snug break-words";
@@ -1095,18 +1116,26 @@
     }
 
     function renderBoxStateToUI() {
-      const addrEl = document.getElementById("courierAddressValue");
-      addrEl.textContent = boxState.address ? boxState.address : t("addressNotSet");
+      const addrText = boxState.address ? boxState.address : t("addressNotSet");
+      document.getElementById("courierAddressValue").textContent = addrText;
+
+      const topHeaderEl = document.querySelector("header");
+      if (currentViewMode === "courier" && isCourierFocusMode) {
+        topHeaderEl.classList.add("hidden");
+      } else {
+        topHeaderEl.classList.remove("hidden");
+      }
 
       const headerCourierBadge = document.getElementById("headerCourierBoxStatusBadge");
       const courierOccupiedWarn = document.getElementById("courierOccupiedWarningBanner");
       const courierPlaceBanner = document.getElementById("courierPlaceAndCloseBanner");
+      const courierAcceptedBox = document.getElementById("courierAcceptedReceiptBox");
       const courierLiveParcelCheck = document.getElementById("courierLiveParcelCheck");
       const courierLiveDoorCheck = document.getElementById("courierLiveDoorCheck");
       const courierOrderInput = document.getElementById("courierOrderInput");
       const courierUnlockBtn = document.getElementById("courierUnlockBtn");
 
-      // Курьердің қадамдық нұсқау баннері
+      // Курьердің қадамдық нұсқау баннері ("Қабылданды" күйіне өткенде алынып тасталады)
       if (courierSessionState === "unlocked_waiting_drop") {
         courierPlaceBanner.classList.remove("hidden");
         courierLiveParcelCheck.textContent = boxState.isOccupied ? t("courierParcelDetectedOk") : t("courierParcelWaiting");
@@ -1115,10 +1144,23 @@
         courierPlaceBanner.classList.add("hidden");
       }
 
+      // Қабылданған тапсырыс нөмірі мен уақыты + датчик дәлелі
+      if (courierSessionState === "accepted" && lastAcceptedReceipt) {
+        courierAcceptedBox.classList.remove("hidden");
+        document.getElementById("courierAcceptedOrderNum").textContent = `№ ${lastAcceptedReceipt.orderNumber}`;
+        document.getElementById("courierAcceptedTime").textContent = lastAcceptedReceipt.time;
+      } else {
+        courierAcceptedBox.classList.add("hidden");
+      }
+
       if (boxState.isOccupied) {
         headerCourierBadge.textContent = t("boxFull");
         headerCourierBadge.className = (currentViewMode === "courier" ? "inline-flex " : "hidden ") + "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/90 dark:text-amber-400 dark:border-amber-700/60 shrink-0 whitespace-nowrap";
-        courierOccupiedWarn.classList.remove("hidden");
+        if (courierSessionState === "unlocked_waiting_drop") {
+          courierOccupiedWarn.classList.add("hidden");
+        } else {
+          courierOccupiedWarn.classList.remove("hidden");
+        }
         courierOrderInput.disabled = true;
         courierOrderInput.classList.add("opacity-50", "cursor-not-allowed");
         courierUnlockBtn.disabled = true;
@@ -1255,6 +1297,7 @@
 
     document.addEventListener("touchend", (e) => {
       if (hasCourierQrParam) return;
+      if (currentViewMode === "courier" && isCourierFocusMode) return;
       if (e.changedTouches.length !== 1) return;
       const anyModalOpen = !document.getElementById("ownerRegisterModal").classList.contains("hidden") ||
         !document.getElementById("ownerLoginModal").classList.contains("hidden") ||
@@ -1452,19 +1495,37 @@
         }
         return;
       }
+
       if (newPin.length < 4) {
         showToast(currentLang === "kk" ? "Жаңа құпия сөз кемінде 4 таңба болуы керек!" : "Новый пароль должен быть не менее 4 символов!");
         return;
       }
 
       recoverFailCount = 0;
-      await appendHistoryLog("🔑 Құпия сөз Құрылғы ID арқылы жаңартылды");
       await patchBoxCloud({ ownerPin: newPin });
+      await appendHistoryLog("🔑 Иесі құпия сөзді Құрылғы ID арқылы жаңартты");
       isOwnerAuthenticated = true;
       sessionStorage.setItem("as_owner_auth_" + activeBoxId, "true");
       forgotPinModal.classList.add("hidden");
-      updateHeaderRoleAndId();
-      showToast(currentLang === "kk" ? "✅ Жаңа құпия сөз сақталды және профиль ашылды!" : "✅ Новый пароль сохранён, вход выполнен!");
+      showToast(currentLang === "kk" ? "✅ Жаңа құпия сөз сақталды!" : "✅ Новый пароль сохранён!");
+    });
+
+    const courierOrderInputEl = document.getElementById("courierOrderInput");
+    courierOrderInputEl.addEventListener("focus", () => {
+      if (currentViewMode === "courier" && courierSessionState !== "accepted") {
+        isCourierFocusMode = true;
+        renderBoxStateToUI();
+      }
+    });
+    courierOrderInputEl.addEventListener("input", () => {
+      if (currentViewMode === "courier") {
+        isCourierFocusMode = true;
+        if (courierSessionState === "accepted") {
+          courierSessionState = "idle";
+          lastAcceptedReceipt = null;
+        }
+        renderBoxStateToUI();
+      }
     });
 
     document.getElementById("courierUnlockBtn").addEventListener("click", async () => {
@@ -1521,6 +1582,8 @@
 
       // Тек құлыпты ашу бұйрығы беріледі; isOccupied пен doorClosed күйін тақтадағы нақты датчиктер анықтайды!
       courierSessionState = "unlocked_waiting_drop";
+      isCourierFocusMode = true;
+      lastAcceptedReceipt = null;
       activeCourierOrderInfo = { orderNumber: orderObj.orderNumber, note: orderObj.note || "" };
 
       const logLabel = `🔓 Курьер құлыпты ашты: №${orderObj.orderNumber}${orderObj.note ? ` (${orderObj.note})` : ""}`;
@@ -1534,8 +1597,8 @@
 
       document.getElementById("courierOrderInput").value = "";
       showToast(currentLang === "kk"
-        ? "🔓 Жәшік ашылды! Тапсырысты салыңыз, одан кейін есікті жабыңыз."
-        : "🔓 Ящик открыт! Вложите заказ, затем закройте дверцу.");
+        ? "🔓 Жәшік ашылды! Затты салып, жәшікті жабыңыз."
+        : "🔓 Ящик открыт! Вложите заказ и закройте ящик.");
     });
 
     const confirmUnlockModal = document.getElementById("confirmUnlockModal");
